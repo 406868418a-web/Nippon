@@ -6,8 +6,12 @@
   <meta name="theme-color" content="#F6F6F3" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="description" content="手机端旅行行程与清单模板，支持自动定位今日与下一站、递给司机看大字卡、Plan B 备选池转正、公休日冲突预警与 Google Maps 导航联动。" />
-  <title>旅行行程清单 · 移动模板</title>
+  <meta name="description" content="手机端日本旅行行程与清单，整合饭店中/日双语翻译菜单、备选菜品勾选、Plan B 备选餐厅切换、大字日文点单卡与 Google Maps 导航。" />
+  <title>旅行行程清单 · 日本版（可编辑模板）</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="./data/menus.js"></script>
   <style>
     :root {
       --bg-outer: #ECECE7;
@@ -1370,13 +1374,313 @@
       from { transform: translateY(24px); opacity: 0.6; }
       to { transform: translateY(0); opacity: 1; }
     }
+
+    /* Offline Banner */
+    .offline-banner {
+      display: none;
+      padding: 6px 14px;
+      background: #23252C;
+      color: #FDE68A;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .offline-banner.show { display: block; }
+
+    /* Dining Alt Switcher & Compact Menu Entry */
+    .alt-switch-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 7px 0 6px;
+    }
+    .alt-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      transition: 0.14s ease;
+    }
+    .alt-pill.active {
+      background: #18191C;
+      color: #FFFFFF;
+      border-color: #18191C;
+    }
+
+    .menu-entry-bar {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: #FFF6EC;
+      border: 1px solid #F7D8B6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+    .menu-entry-bar:active {
+      background: #FDEBD6;
+    }
+    .menu-entry-left {
+      min-width: 0;
+      flex: 1;
+    }
+    .menu-entry-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #9A3B00;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .menu-entry-sub {
+      font-size: 11.5px;
+      color: #B45309;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-entry-arrow {
+      font-size: 12px;
+      font-weight: 700;
+      color: #9A3B00;
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid #F4CEAA;
+    }
+
+    /* Menu Drawer Content */
+    .menu-drawer-alt {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-bottom: 4px;
+    }
+    .qi-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .qi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .qi-label { color: var(--ink-muted); flex-shrink: 0; }
+    .qi-val { font-weight: 600; color: var(--ink); text-align: right; }
+    .pay-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .pay-cash { background: #FFEDD5; color: #C2410C; border: 1px solid #FDBA74; }
+    .pay-cashless { background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE; }
+    .pay-card { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
+    .reserve-link {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #18191C;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .menu-note-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .menu-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .menu-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .menu-box-head span { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .mini-pill-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .menu-img-strip { display: flex; gap: 8px; overflow-x: auto; padding-top: 2px; }
+    .menu-img-thumb {
+      width: 96px; height: 72px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+      border: 1px solid var(--border-strong); position: relative; background: #EAEAE4; cursor: zoom-in;
+    }
+    .menu-img-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .menu-img-del {
+      position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%;
+      background: rgba(0,0,0,0.66); color: #FFFFFF; font-size: 11px;
+      display: grid; place-items: center;
+    }
+
+    /* Shortlist Box */
+    .shortlist-box {
+      background: #FFF8F5;
+      border: 1.5px solid #F3C4B8;
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+    .shortlist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .shortlist-head h4 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #B42318;
+    }
+    .shortlist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px dashed #EED1C9;
+    }
+    .shortlist-row:first-of-type { border-top: none; padding-top: 2px; }
+    .sl-info { min-width: 0; flex: 1; }
+    .sl-cn { font-size: 13px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .sl-jp { font-size: 12px; color: var(--ink-secondary); margin-top: 2px; }
+    .sl-price { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+    .period-mini {
+      font-size: 10px; padding: 1px 5px; border-radius: 4px;
+      background: var(--surface); color: var(--ink-secondary); border: 1px solid var(--border); font-weight: 700;
+    }
+
+    .period-bar { display: flex; gap: 6px; }
+    .period-btn {
+      flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: #FFFFFF; color: var(--ink-secondary); font-size: 12.5px; font-weight: 700; text-align: center;
+    }
+    .period-btn small { display: block; font-size: 10.5px; font-weight: 500; opacity: 0.82; margin-top: 1px; }
+    .period-btn.active { background: #18191C; color: #FFFFFF; border-color: #18191C; }
+
+    .menu-cat-block { display: flex; flex-direction: column; gap: 8px; }
+    .menu-cat-title {
+      font-size: 13px; font-weight: 800; color: var(--ink);
+      padding: 4px 2px; border-bottom: 1px solid var(--border);
+    }
+    .dish-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px;
+      background: #FFFFFF; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .dish-card.selected { border-color: #D96B43; background: #FFF9F6; }
+    .dish-main { min-width: 0; flex: 1; }
+    .dish-cn-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .dish-cn { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .dish-tag {
+      font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 700;
+      background: var(--surface-subtle); color: var(--ink-secondary); border: 1px solid var(--border);
+    }
+    .dish-tag.preset { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+    .dish-jp { font-size: 13px; font-weight: 700; color: #B42318; margin-top: 3px; }
+    .dish-desc { font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; margin-top: 3px; }
+    .dish-price-row { font-size: 12px; color: var(--ink); margin-top: 5px; font-weight: 700; }
+    .dish-price-row span { font-weight: 500; color: var(--ink-muted); margin-left: 5px; font-size: 11px; }
+
+    .add-dish-btn {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--surface-subtle); color: var(--ink); font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .stepper {
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+      background: #FDECEC; border: 1px solid #F3B8B6; border-radius: 999px; padding: 3px 5px;
+    }
+    .step-btn {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #FFFFFF; color: #B42318; font-size: 15px; font-weight: 800;
+      display: grid; place-items: center; line-height: 1;
+    }
+    .step-btn.plus { background: #C73E3A; color: #FFFFFF; }
+    .step-qty { min-width: 16px; text-align: center; font-size: 13px; font-weight: 800; color: #9A2B27; }
+
+    .menu-foot-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+    }
+    .menu-foot-summary strong { display: block; font-size: 14px; color: var(--ink); }
+    .menu-foot-summary span { display: block; font-size: 11.5px; color: var(--ink-muted); }
+
+    /* Minimal Order Card (For Staff) */
+    .order-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .order-item-row:last-child { border-bottom: none; }
+    .order-jp-text { font-size: clamp(21px, 6vw, 28px); font-weight: 800; color: #0D0E10; line-height: 1.3; word-break: break-word; }
+    .order-cn-text { font-size: 13px; color: var(--ink-muted); margin-top: 3px; }
+    .order-qty-badge {
+      font-size: 21px; font-weight: 900; color: #FFFFFF; background: #C73E3A;
+      padding: 6px 14px; border-radius: 12px; flex-shrink: 0;
+    }
+
+    /* Fullscreen Lightbox for Menu Images */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background: rgba(0, 0, 0, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lightbox-overlay img { max-width: 96vw; max-height: 82vh; border-radius: 10px; object-fit: contain; }
+    .lightbox-overlay p { color: #E5E7EB; margin-top: 10px; font-size: 13px; text-align: center; }
   </style>
 </head>
 <body>
   <div id="app-root" class="app-shell"></div>
   <div id="modal-root"></div>
+  <div id="lightbox-root"></div>
   <div id="toast-root"></div>
   <input id="json-file-input" type="file" accept="application/json,.json" style="display:none" />
+  <input id="menu-img-file-input" type="file" accept="image/*" style="display:none" />
 
   <script id="initial-trip-config" type="application/json">
   {
@@ -1479,6 +1783,20 @@
             "code": "RES-9021",
             "party": "2 位 · 窗边席",
             "note": "已预约 19:00，建议提前 10 分钟到店；必点壶渍牛肋条、盐烤牛舌。",
+            "menuId": "jojoen_shinjuku",
+            "alternatives": [
+              {
+                "id": "alt-rokkasen",
+                "title": "六歌仙 新宿西口（烤肉自助）",
+                "location": "Rokkasen Shinjuku West",
+                "localAddress": "焼肉亭 六歌仙 新宿西口1号館\n東京都新宿区西新宿1-3-1 サンフラワービル6F",
+                "hours": "11:00–23:00",
+                "closedDays": [],
+                "mapUrl": "",
+                "note": "如果航班晚点错过预约或想吃放题，可切去这家。",
+                "menuId": "rokkasen_shinjuku"
+              }
+            ],
             "done": false
           }
         ],
@@ -1493,6 +1811,7 @@
             "hours": "11:00–23:00",
             "closedDays": [],
             "mapUrl": "",
+            "menuId": "rokkasen_shinjuku",
             "note": "如果航班晚点错过预约，可改去这家，营业到较晚。"
           },
           {
@@ -1564,6 +1883,20 @@
             "code": "",
             "party": "2 位",
             "note": "午市套餐性价比高；若未约上，11:15 前到店现场排队。",
+            "menuId": "imahan_asakusa",
+            "alternatives": [
+              {
+                "id": "alt-irokawa",
+                "title": "浅草 鳗鱼饭 色川",
+                "location": "Unagi Irokawa Asakusa",
+                "localAddress": "うなぎ 色川\n東京都台東区雷門2-6-11",
+                "hours": "11:30–14:00（卖完即止）",
+                "closedDays": ["周日", "周五"],
+                "mapUrl": "",
+                "note": "备选老字号炭烤鳗鱼饭（仅收现金；示例周五公休，切过来会自动提示公休预警）。",
+                "menuId": "irokawa_asakusa"
+              }
+            ],
             "done": false
           },
           {
@@ -1613,6 +1946,7 @@
             "code": "",
             "party": "2 位",
             "note": "现场自动贩卖机点单，可自由选汤浓淡与面条硬度。",
+            "menuId": "ichiran_shibuya",
             "done": false
           }
         ],
@@ -1627,6 +1961,7 @@
             "hours": "11:30–14:00（卖完即止）",
             "closedDays": ["周日", "周五"],
             "mapUrl": "",
+            "menuId": "irokawa_asakusa",
             "note": "示例演示：公休日设为周五/周日，会自动在周五触发「今日公休」警告！"
           },
           {
@@ -1717,6 +2052,7 @@
             "code": "BL-3309",
             "party": "2 位 · 露台",
             "note": "招牌 Ricotta 香蕉松饼、炒蛋吐司，面朝湘南海岸。",
+            "menuId": "bills_shichirigahama",
             "done": false
           },
           {
@@ -1806,8 +2142,17 @@
       }
 
       const INITIAL_CONFIG = parseInitialConfig();
-      const IS_READ_ONLY = Boolean(INITIAL_CONFIG.readOnly);
+      const FORCE_EDIT = new URLSearchParams(location.search).get('edit') === '1';
+      const IS_READ_ONLY = Boolean(INITIAL_CONFIG.readOnly) && !FORCE_EDIT;
       const RO_CHECK_KEY = 'travel_itinerary_ro_checks_' + (INITIAL_CONFIG.id || 'default');
+      const MENU_SEL_KEY = 'nippon_itinerary_menu_sel_v1';
+      const MENU_IMGS_KEY = 'nippon_itinerary_menu_imgs_v1';
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
 
       function deepClone(obj) {
         return JSON.parse(JSON.stringify(obj));
@@ -1823,6 +2168,11 @@
           d.backups = Array.isArray(d.backups) ? d.backups : [];
           d.items.forEach(it => {
             if (!Array.isArray(it.closedDays)) it.closedDays = [];
+            if (Array.isArray(it.alternatives)) {
+              it.alternatives.forEach(alt => {
+                if (!Array.isArray(alt.closedDays)) alt.closedDays = [];
+              });
+            }
           });
           d.backups.forEach(b => {
             if (!Array.isArray(b.closedDays)) b.closedDays = [];
@@ -1894,8 +2244,194 @@
         hotelOpen: false,
         planBOpen: false,
         overviewFilter: 'all', // 'all' | 'pending' | 'transport' | 'hotel' | 'dining'
-        packingFilter: 'all'   // 'all' | 'todo'
+        packingFilter: 'all',  // 'all' | 'todo'
+        activeAltByItem: {}    // { [itemId]: 'main' | alt.id }
       };
+
+      function getEffectiveItem(item) {
+        if (!item || item.type !== 'dining' || !Array.isArray(item.alternatives) || !item.alternatives.length) {
+          return item;
+        }
+        const activeKey = ui.activeAltByItem[item.id];
+        if (!activeKey || activeKey === 'main') return item;
+        const alt = item.alternatives.find(a => a.id === activeKey);
+        if (!alt) return item;
+        return {
+          ...item,
+          title: alt.title || item.title,
+          location: alt.location !== undefined ? alt.location : item.location,
+          localAddress: alt.localAddress !== undefined ? alt.localAddress : item.localAddress,
+          hours: alt.hours !== undefined ? alt.hours : item.hours,
+          closedDays: Array.isArray(alt.closedDays) ? alt.closedDays : [],
+          mapUrl: alt.mapUrl !== undefined ? alt.mapUrl : '',
+          note: alt.note !== undefined ? alt.note : '',
+          menuId: alt.menuId || '',
+          _isAlt: true,
+          _activeAltId: alt.id
+        };
+      }
+
+      /* 共享餐厅翻译菜单与备选点单助手 */
+      function getMenusRoot() {
+        return window.NIPPON_MENUS || { jpyToCny: 0.048, menus: {} };
+      }
+
+      function getMenuObj(menuId) {
+        if (!menuId) return null;
+        const root = getMenusRoot();
+        return (root.menus && root.menus[menuId]) ? root.menus[menuId] : null;
+      }
+
+      function getMenuKey(menuId, fallbackId) {
+        return menuId || ('item_' + (fallbackId || 'default'));
+      }
+
+      function formatJpy(n) {
+        return '¥' + (Number(n) || 0).toLocaleString('en-US');
+      }
+
+      function formatCny(jpy) {
+        const rate = Number(getMenusRoot().jpyToCny) || 0.048;
+        const val = (Number(jpy) || 0) * rate;
+        return '约￥' + (val >= 100 ? Math.round(val) : val.toFixed(1));
+      }
+
+      function readStoreJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function writeStoreJson(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (_) {
+          showToast('本地存储空间不足');
+        }
+      }
+
+      function getMenuSel(menuKey) {
+        const all = readStoreJson(MENU_SEL_KEY, {});
+        const s = all[menuKey] || {};
+        return {
+          quantities: (s.quantities && typeof s.quantities === 'object') ? s.quantities : {},
+          customItems: Array.isArray(s.customItems) ? s.customItems : []
+        };
+      }
+
+      function saveMenuSel(menuKey, sel) {
+        const all = readStoreJson(MENU_SEL_KEY, {});
+        all[menuKey] = sel;
+        writeStoreJson(MENU_SEL_KEY, all);
+      }
+
+      function resetMenuSel(menuKey) {
+        const all = readStoreJson(MENU_SEL_KEY, {});
+        delete all[menuKey];
+        writeStoreJson(MENU_SEL_KEY, all);
+      }
+
+      function hasMenuMods(menuKey) {
+        const sel = getMenuSel(menuKey);
+        return Object.keys(sel.quantities).length > 0 || sel.customItems.length > 0;
+      }
+
+      function getDishQty(menuKey, dish) {
+        const sel = getMenuSel(menuKey);
+        if (Object.prototype.hasOwnProperty.call(sel.quantities, dish.id)) {
+          return Math.max(0, Number(sel.quantities[dish.id]) || 0);
+        }
+        return dish.shortlist ? 1 : 0;
+      }
+
+      function setDishQty(menuKey, dishId, nextQty, isCustom) {
+        const sel = getMenuSel(menuKey);
+        const q = Math.max(0, Math.min(99, Number(nextQty) || 0));
+        if (isCustom && q === 0) {
+          sel.customItems = sel.customItems.filter(c => c.id !== dishId);
+          delete sel.quantities[dishId];
+        } else {
+          sel.quantities[dishId] = q;
+        }
+        saveMenuSel(menuKey, sel);
+      }
+
+      function getSelectedDishes(menuKey, menuObj) {
+        const sel = getMenuSel(menuKey);
+        const periods = (menuObj && Array.isArray(menuObj.periods)) ? menuObj.periods : [];
+        const multiPeriod = periods.length >= 2;
+        const items = [];
+
+        periods.forEach(per => {
+          const tag = per.id === 'lunch' ? '午' : (per.id === 'dinner' ? '晚' : per.label);
+          (per.categories || []).forEach(cat => {
+            (cat.items || []).forEach(dish => {
+              const qty = getDishQty(menuKey, dish);
+              if (qty > 0) {
+                items.push({ ...dish, qty, isCustom: false, periodTag: multiPeriod ? tag : '' });
+              }
+            });
+          });
+        });
+
+        sel.customItems.forEach(c => {
+          const qty = Object.prototype.hasOwnProperty.call(sel.quantities, c.id)
+            ? Math.max(0, Number(sel.quantities[c.id]) || 0)
+            : 1;
+          if (qty > 0) {
+            items.push({ ...c, qty, isCustom: true, periodTag: '自添' });
+          }
+        });
+
+        let totalQty = 0;
+        let totalJpy = 0;
+        items.forEach(it => {
+          totalQty += it.qty;
+          totalJpy += (Number(it.price) || 0) * it.qty;
+        });
+        return { items, totalQty, totalJpy };
+      }
+
+      function getMenuEntrySummary(menuKey, menuObj) {
+        const { items, totalQty } = getSelectedDishes(menuKey, menuObj);
+        if (totalQty > 0) {
+          const names = items.slice(0, 2).map(i => i.cn).join('、');
+          const more = items.length > 2 ? ` 等${items.length}道` : '';
+          return `已选 ${totalQty} 份 · ${names}${more}`;
+        }
+        if (menuObj && Array.isArray(menuObj.periods) && menuObj.periods.length) {
+          return '查看中/日双语翻译菜单 · 勾选备选菜';
+        }
+        return '暂未录入菜单 · 点击临时记菜 / 贴菜单图';
+      }
+
+      function getMenuImages(menuKey, menuObj) {
+        const baseImgs = (menuObj && Array.isArray(menuObj.images)) ? menuObj.images : [];
+        const patches = readStoreJson(MENU_IMGS_KEY, {});
+        const userImgs = Array.isArray(patches[menuKey]) ? patches[menuKey] : [];
+        return [
+          ...baseImgs.map((img, i) => ({ ...img, isUser: false, keyIndex: i })),
+          ...userImgs.map((img, i) => ({ ...img, isUser: true, keyIndex: i }))
+        ];
+      }
+
+      function closeLightbox() {
+        document.getElementById('lightbox-root').innerHTML = '';
+      }
+
+      function openLightbox(url, cap) {
+        const root = document.getElementById('lightbox-root');
+        root.innerHTML = `
+          <div class="lightbox-overlay" id="lightbox-overlay">
+            <img src="${esc(url)}" alt="${esc(cap || '菜单图')}" />
+            <p>${esc(cap || '菜单翻译图')}（轻点任意处关闭）</p>
+          </div>
+        `;
+        document.getElementById('lightbox-overlay').onclick = closeLightbox;
+      }
 
       function persist() {
         try {
@@ -2108,10 +2644,14 @@
 
             ${ui.editMode && !IS_READ_ONLY ? `
               <div class="edit-banner">
-                <span>编辑模式 · 改动自动保存在本机</span>
+                <span>${FORCE_EDIT && INITIAL_CONFIG.readOnly ? '编辑模式 (?edit=1) · 改动仅存本机' : '编辑模式 · 改动自动保存在本机'}</span>
                 <button class="edit-banner-btn" data-action="edit-trip-meta">行程设置/司机用语</button>
               </div>
             ` : ''}
+
+            <div class="offline-banner ${!navigator.onLine ? 'show' : ''}" id="offline-banner">
+              📡 当前处于离线模式 · 已缓存的行程与翻译菜单仍可正常使用
+            </div>
 
             ${showDayStrip ? `
               <nav class="day-strip" aria-label="按天切换行程">
@@ -2395,10 +2935,36 @@
         `;
       }
 
-      function renderTimelineCard(day, item, showDayTag, dayLabel, isNextUp) {
+      function renderDiningMenuEntry(menuId, fallbackId, title, dayId, itemId, backupId) {
+        const menuKey = getMenuKey(menuId, fallbackId);
+        const menuObj = getMenuObj(menuId);
+        const summary = getMenuEntrySummary(menuKey, menuObj);
+        return `
+          <button class="menu-entry-bar"
+            data-action="open-menu-drawer"
+            data-menu-id="${esc(menuId || '')}"
+            data-fallback-id="${esc(fallbackId)}"
+            data-title="${esc(title)}"
+            data-day-id="${esc(dayId || '')}"
+            data-item-id="${esc(itemId || '')}"
+            data-backup-id="${esc(backupId || '')}">
+            <div class="menu-entry-left">
+              <div class="menu-entry-title">📖 翻译菜单 & 备选菜</div>
+              <div class="menu-entry-sub">${esc(summary)}</div>
+            </div>
+            <span class="menu-entry-arrow">打开 ›</span>
+          </button>
+        `;
+      }
+
+      function renderTimelineCard(day, rawItem, showDayTag, dayLabel, isNextUp) {
+        const item = getEffectiveItem(rawItem);
+        const hasAlts = rawItem.type === 'dining' && Array.isArray(rawItem.alternatives) && rawItem.alternatives.length > 0;
+        const activeAltKey = (ui.activeAltByItem && ui.activeAltByItem[rawItem.id]) || 'main';
+
         const typeMeta = {
           transport: { label: item.mode || '交通', cls: 'badge-transport' },
-          dining:    { label: '饭店', cls: 'badge-dining' },
+          dining:    { label: item._isAlt ? '备选饭店' : '饭店', cls: 'badge-dining' },
           activity:  { label: '行程', cls: 'badge-activity' }
         }[item.type] || { label: '行程', cls: 'badge-activity' };
 
@@ -2407,22 +2973,31 @@
         const mapButtons = renderItemMapButtons(day.id, item);
 
         return `
-          <article id="card-${esc(item.id)}" class="timeline-card ${item.done ? 'is-done' : ''} ${isNextUp && !item.done ? 'is-next' : ''}">
+          <article id="card-${esc(rawItem.id)}" class="timeline-card ${rawItem.done ? 'is-done' : ''} ${isNextUp && !rawItem.done ? 'is-next' : ''}">
             <div class="tl-top">
               <div class="tl-time-group">
                 ${showDayTag ? `<span class="badge badge-neutral">${esc(dayLabel)}</span>` : ''}
-                ${isNextUp && !item.done ? `<span class="badge badge-next">下一站</span>` : ''}
+                ${isNextUp && !rawItem.done ? `<span class="badge badge-next">下一站</span>` : ''}
                 <span class="tl-time">${esc(timeDisplay)}</span>
                 <span class="badge ${typeMeta.cls}">${esc(typeMeta.label)}</span>
                 ${item.status ? `<span class="badge ${statusBadgeClass(item.status)}">${esc(item.status)}</span>` : ''}
                 ${closedConflict ? `<span class="badge badge-danger">⚠ 今日公休</span>` : ''}
               </div>
               ${!showDayTag ? `
-                <button class="tl-done-btn" data-action="toggle-item-done" data-day-id="${esc(day.id)}" data-item-id="${esc(item.id)}" title="标记已完成" aria-label="标记已完成">${ICONS.check}</button>
+                <button class="tl-done-btn" data-action="toggle-item-done" data-day-id="${esc(day.id)}" data-item-id="${esc(rawItem.id)}" title="标记已完成" aria-label="标记已完成">${ICONS.check}</button>
               ` : `
                 <button class="map-btn ghost" style="height:28px;padding:0 10px;font-size:11.5px" data-action="jump-day" data-day-id="${esc(day.id)}">查看当日</button>
               `}
             </div>
+
+            ${hasAlts ? `
+              <div class="alt-switch-bar">
+                <button class="alt-pill ${activeAltKey === 'main' ? 'active' : ''}" data-action="switch-alt" data-item-id="${esc(rawItem.id)}" data-alt-id="main">主选：${esc(rawItem.title.split('（')[0].split(' ')[0])}</button>
+                ${rawItem.alternatives.map(alt => `
+                  <button class="alt-pill ${activeAltKey === alt.id ? 'active' : ''}" data-action="switch-alt" data-item-id="${esc(rawItem.id)}" data-alt-id="${esc(alt.id)}">Plan B：${esc(alt.title.split('（')[0])}</button>
+                `).join('')}
+              </div>
+            ` : ''}
 
             <h4 class="tl-title">${esc(item.title)}</h4>
 
@@ -2457,10 +3032,12 @@
 
             ${item.note ? `<div class="note-box">${esc(item.note)}</div>` : ''}
 
+            ${item.type === 'dining' ? renderDiningMenuEntry(item.menuId, item._isAlt ? item._activeAltId : rawItem.id, item.title, day.id, rawItem.id, '') : ''}
+
             <div class="action-row">
               ${mapButtons}
               ${ui.editMode && !IS_READ_ONLY && !showDayTag ? `
-                <button class="map-btn ghost" data-action="edit-item" data-day-id="${esc(day.id)}" data-item-id="${esc(item.id)}">${ICONS.edit}编辑</button>
+                <button class="map-btn ghost" data-action="edit-item" data-day-id="${esc(day.id)}" data-item-id="${esc(rawItem.id)}">${ICONS.edit}编辑</button>
               ` : ''}
             </div>
           </article>
@@ -2487,6 +3064,7 @@
             ${b.location ? `<div class="tl-meta-row">${ICONS.pin}<span>${esc(b.location)}</span></div>` : ''}
             ${renderHoursLine(b, day)}
             ${b.note ? `<div class="note-box" style="background:#FFFFFF">${esc(b.note)}</div>` : ''}
+            ${b.type === 'dining' ? renderDiningMenuEntry(b.menuId, b.id, b.title, day.id, '', b.id) : ''}
             <div class="action-row" style="margin-top:9px">
               ${placeUrl ? `<a class="map-btn primary" href="${esc(placeUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.pin}地图</a>` : ''}
               ${dirUrl ? `<a class="map-btn nav" href="${esc(dirUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.nav}导航</a>` : ''}
@@ -2770,6 +3348,444 @@
         }
 
         renderShowCard();
+      }
+
+      /* 餐厅翻译菜单底部抽屉 & 极简「给店员看」点单卡 */
+      let activeMenuImgContext = null;
+
+      function renderMenuOptionsSelect(selectedMenuId) {
+        const menus = getMenusRoot().menus || {};
+        const keys = Object.keys(menus);
+        return `
+          <div class="field-group">
+            <label class="field-label">关联翻译菜单（选填，可在 data/menus.js 增补）</label>
+            <select class="field-select" name="menuId">
+              <option value="">暂不关联（仅临时加菜 / 贴菜单图）</option>
+              ${keys.map(k => `<option value="${esc(k)}" ${selectedMenuId === k ? 'selected' : ''}>${esc(menus[k].title || k)} (${esc(k)})</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }
+
+      function renderDrawerQuickInfo(diningInfo) {
+        if (!diningInfo) return '';
+        let payClass = 'pay-card';
+        if (diningInfo.paymentType === 'cash') payClass = 'pay-cash';
+        else if (diningInfo.paymentType === 'cashless') payClass = 'pay-cashless';
+
+        return `
+          <div class="qi-card">
+            ${diningInfo.hours ? `<div class="qi-row"><span class="qi-label">🕒 营业时间</span><span class="qi-val">${esc(diningInfo.hours)}</span></div>` : ''}
+            ${diningInfo.payment ? `<div class="qi-row"><span class="qi-label">💳 支付方式</span><span class="qi-val"><span class="pay-pill ${payClass}">${esc(diningInfo.payment)}</span></span></div>` : ''}
+            ${diningInfo.ordering ? `<div class="qi-row"><span class="qi-label">🧾 点单方式</span><span class="qi-val">${esc(diningInfo.ordering)}</span></div>` : ''}
+            ${diningInfo.reservation ? `
+              <div class="qi-row">
+                <span class="qi-label">📅 预约提醒</span>
+                <span class="qi-val">${esc(diningInfo.reservation)}${diningInfo.reserveUrl ? `<a class="reserve-link" href="${esc(diningInfo.reserveUrl)}" target="_blank" rel="noopener noreferrer">🔗 预约</a>` : ''}</span>
+              </div>
+            ` : ''}
+            ${diningInfo.budget ? `<div class="qi-row"><span class="qi-label">💴 人均预算</span><span class="qi-val">${esc(diningInfo.budget)}</span></div>` : ''}
+          </div>
+        `;
+      }
+
+      function openMenuDrawer(opts) {
+        const stateCtx = {
+          menuId: opts.menuId || '',
+          fallbackId: opts.fallbackId || '',
+          title: opts.title || '餐厅菜单',
+          dayId: opts.dayId || '',
+          itemId: opts.itemId || '',
+          backupId: opts.backupId || '',
+          periodId: opts.periodId || ''
+        };
+
+        function findParentDiningItem() {
+          if (!stateCtx.dayId || !stateCtx.itemId) return null;
+          const day = state.days.find(d => d.id === stateCtx.dayId);
+          return day && day.items.find(x => x.id === stateCtx.itemId);
+        }
+
+        function draw(preserveScroll) {
+          const prevBody = document.querySelector('#modal-root .modal-body');
+          const savedScrollTop = preserveScroll && prevBody ? prevBody.scrollTop : 0;
+
+          const menuObj = getMenuObj(stateCtx.menuId);
+          const menuKey = getMenuKey(stateCtx.menuId, stateCtx.fallbackId);
+          const periods = (menuObj && Array.isArray(menuObj.periods)) ? menuObj.periods : [];
+          if (periods.length && !periods.some(per => per.id === stateCtx.periodId)) {
+            stateCtx.periodId = periods[0].id;
+          }
+          const currentPeriod = periods.find(per => per.id === stateCtx.periodId) || periods[0] || null;
+          const { items: selectedItems, totalQty, totalJpy } = getSelectedDishes(menuKey, menuObj);
+          const menuImages = getMenuImages(menuKey, menuObj);
+          const modified = hasMenuMods(menuKey);
+
+          const rawItem = findParentDiningItem();
+          const hasAlts = rawItem && Array.isArray(rawItem.alternatives) && rawItem.alternatives.length > 0;
+          const activeAltKey = hasAlts ? ((ui.activeAltByItem && ui.activeAltByItem[rawItem.id]) || 'main') : 'main';
+
+          const altBarHtml = hasAlts ? `
+            <div class="menu-drawer-alt">
+              <button class="alt-pill ${activeAltKey === 'main' ? 'active' : ''}" data-menu-alt="main">主选：${esc(rawItem.title.split('（')[0].split(' ')[0])}</button>
+              ${rawItem.alternatives.map(alt => `
+                <button class="alt-pill ${activeAltKey === alt.id ? 'active' : ''}" data-menu-alt="${esc(alt.id)}">Plan B：${esc(alt.title.split('（')[0])}</button>
+              `).join('')}
+            </div>
+          ` : '';
+
+          const imgsHtml = `
+            <div class="menu-box">
+              <div class="menu-box-head">
+                <span>📷 菜单原图 / 翻译图</span>
+                <div style="display:flex;gap:6px">
+                  <button class="mini-pill-btn" id="btn-menu-img-file">＋ 相册传图</button>
+                  <button class="mini-pill-btn" id="btn-menu-img-url">🔗 贴图链</button>
+                </div>
+              </div>
+              ${menuImages.length ? `
+                <div class="menu-img-strip">
+                  ${menuImages.map(img => `
+                    <div class="menu-img-thumb">
+                      <img src="${esc(img.url)}" alt="${esc(img.caption || '菜单原图')}" data-menu-lightbox="${esc(img.url)}" data-menu-cap="${esc(img.caption || '菜单翻译图')}" />
+                      ${img.isUser ? `<button class="menu-img-del" data-del-menu-img="${img.keyIndex}" title="移除">✕</button>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<div style="font-size:12px;color:var(--ink-muted)">暂未放入菜单图片，后续拍好/翻译好菜单图可直接贴在这里放大对照。</div>`}
+            </div>
+          `;
+
+          const shortlistHtml = `
+            <div class="shortlist-box">
+              <div class="shortlist-head">
+                <h4>⭐ 备选 / 想吃清单 (${selectedItems.length})</h4>
+                <div style="display:flex;gap:5px">
+                  <button class="mini-pill-btn" id="btn-add-custom-dish">＋ 临时加菜</button>
+                  ${modified ? `<button class="mini-pill-btn" id="btn-reset-menu-sel">↺ 恢复默认</button>` : ''}
+                </div>
+              </div>
+              ${selectedItems.length ? selectedItems.map(it => `
+                <div class="shortlist-row">
+                  <div class="sl-info">
+                    <div class="sl-cn">
+                      <span>${esc(it.cn)}</span>
+                      ${it.periodTag ? `<span class="period-mini">${esc(it.periodTag)}</span>` : ''}
+                    </div>
+                    ${it.jp ? `<div class="sl-jp">${esc(it.jp)}</div>` : ''}
+                    <div class="sl-price">${it.price ? `${formatJpy(it.price)}（${formatCny(it.price)}）` : '未标价'}</div>
+                  </div>
+                  <div class="stepper">
+                    <button class="step-btn" data-dish-step="${esc(it.id)}" data-delta="-1" data-custom="${it.isCustom ? '1' : '0'}">−</button>
+                    <span class="step-qty">${it.qty}</span>
+                    <button class="step-btn plus" data-dish-step="${esc(it.id)}" data-delta="1" data-custom="${it.isCustom ? '1' : '0'}">+</button>
+                  </div>
+                </div>
+              `).join('') : `<div style="font-size:12px;color:var(--ink-muted);padding:4px 0">还没有备选菜品，点下方菜单「＋ 选入」或右上角「＋ 临时加菜」。</div>`}
+            </div>
+          `;
+
+          const periodBarHtml = periods.length >= 2 ? `
+            <div class="period-bar">
+              ${periods.map(per => `
+                <button class="period-btn ${per.id === currentPeriod.id ? 'active' : ''}" data-menu-period="${esc(per.id)}">
+                  ${esc(per.label)}
+                  ${per.timeHint ? `<small>${esc(per.timeHint)}</small>` : ''}
+                </button>
+              `).join('')}
+            </div>
+          ` : '';
+
+          const catsHtml = (currentPeriod && Array.isArray(currentPeriod.categories) && currentPeriod.categories.length)
+            ? currentPeriod.categories.map(cat => `
+                <div class="menu-cat-block">
+                  <div class="menu-cat-title">${esc(cat.name)}</div>
+                  ${(cat.items || []).map(dish => {
+                    const qty = getDishQty(menuKey, dish);
+                    return `
+                      <div class="dish-card ${qty > 0 ? 'selected' : ''}">
+                        <div class="dish-main">
+                          <div class="dish-cn-row">
+                            <span class="dish-cn">${esc(dish.cn)}</span>
+                            ${dish.shortlist ? '<span class="dish-tag preset">备选</span>' : ''}
+                            ${(dish.tags || []).map(t => `<span class="dish-tag">${esc(t)}</span>`).join('')}
+                          </div>
+                          ${dish.jp ? `<div class="dish-jp">${esc(dish.jp)}</div>` : ''}
+                          ${dish.desc ? `<div class="dish-desc">${esc(dish.desc)}</div>` : ''}
+                          <div class="dish-price-row">
+                            ${dish.price ? `${formatJpy(dish.price)}<span>${formatCny(dish.price)}</span>` : '<span>未标价</span>'}
+                          </div>
+                        </div>
+                        ${qty > 0 ? `
+                          <div class="stepper">
+                            <button class="step-btn" data-dish-step="${esc(dish.id)}" data-delta="-1" data-custom="0">−</button>
+                            <span class="step-qty">${qty}</span>
+                            <button class="step-btn plus" data-dish-step="${esc(dish.id)}" data-delta="1" data-custom="0">+</button>
+                          </div>
+                        ` : `
+                          <button class="add-dish-btn" data-dish-step="${esc(dish.id)}" data-delta="1" data-custom="0">＋ 选入</button>
+                        `}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `).join('')
+            : `<div class="menu-box"><div style="font-size:12.5px;color:var(--ink-muted)">这家店暂未录入完整结构化菜单，可以先点上方「＋ 临时加菜」记录想吃的菜，或贴入拍好的菜单图片。</div></div>`;
+
+          const bodyHtml = `
+            ${altBarHtml}
+            ${menuObj ? renderDrawerQuickInfo(menuObj.diningInfo) : ''}
+            ${menuObj && menuObj.note ? `<div class="menu-note-box">💡 ${esc(menuObj.note)}</div>` : ''}
+            ${imgsHtml}
+            ${shortlistHtml}
+            ${periodBarHtml}
+            ${catsHtml}
+          `;
+
+          const footHtml = `
+            <div class="menu-foot-bar">
+              <div class="menu-foot-summary">
+                <strong>${totalQty > 0 ? `已选 ${totalQty} 份 · ${formatJpy(totalJpy)}` : '暂未选择菜品'}</strong>
+                <span>${totalQty > 0 ? (totalJpy > 0 ? `${formatCny(totalJpy)}（参考汇率 ${getMenusRoot().jpyToCny || 0.048}）` : '已备好待点清单') : '先选入菜品即可生成点单卡'}</span>
+              </div>
+              <button class="btn-primary" style="flex:0 0 auto;padding:0 16px;background:#C73E3A" id="btn-open-order-card" ${totalQty === 0 ? 'disabled' : ''}>
+                🗣️ 给店员看
+              </button>
+            </div>
+          `;
+
+          openModal((menuObj && menuObj.title) || stateCtx.title, bodyHtml, footHtml);
+
+          const newBody = document.querySelector('#modal-root .modal-body');
+          if (newBody && savedScrollTop) newBody.scrollTop = savedScrollTop;
+
+          // 绑定抽屉内事件
+          const modalSheet = document.querySelector('#modal-root .modal-sheet');
+          if (!modalSheet) return;
+
+          modalSheet.querySelectorAll('[data-menu-alt]').forEach(btn => {
+            btn.onclick = function () {
+              if (!rawItem) return;
+              const altId = btn.dataset.menuAlt;
+              ui.activeAltByItem[rawItem.id] = altId;
+              const eff = getEffectiveItem(rawItem);
+              stateCtx.menuId = eff.menuId || '';
+              stateCtx.fallbackId = eff._isAlt ? eff._activeAltId : rawItem.id;
+              stateCtx.title = eff.title;
+              stateCtx.periodId = '';
+              render();
+              draw(false);
+            };
+          });
+
+          modalSheet.querySelectorAll('[data-menu-period]').forEach(btn => {
+            btn.onclick = function () {
+              stateCtx.periodId = btn.dataset.menuPeriod;
+              draw(true);
+            };
+          });
+
+          modalSheet.querySelectorAll('[data-dish-step]').forEach(btn => {
+            btn.onclick = function () {
+              const dishId = btn.dataset.dishStep;
+              const delta = parseInt(btn.dataset.delta, 10) || 0;
+              const isCustom = btn.dataset.custom === '1';
+              const sel = getMenuSel(menuKey);
+              let cur = 0;
+              if (isCustom) {
+                cur = Object.prototype.hasOwnProperty.call(sel.quantities, dishId) ? sel.quantities[dishId] : 1;
+              } else {
+                let found = null;
+                periods.forEach(per => {
+                  (per.categories || []).forEach(c => {
+                    (c.items || []).forEach(d => { if (d.id === dishId) found = d; });
+                  });
+                });
+                cur = found ? getDishQty(menuKey, found) : 0;
+              }
+              setDishQty(menuKey, dishId, cur + delta, isCustom);
+              render();
+              draw(true);
+            };
+          });
+
+          modalSheet.querySelectorAll('[data-menu-lightbox]').forEach(img => {
+            img.onclick = function () { openLightbox(img.dataset.menuLightbox, img.dataset.menuCap); };
+          });
+
+          modalSheet.querySelectorAll('[data-del-menu-img]').forEach(btn => {
+            btn.onclick = function () {
+              const idx = parseInt(btn.dataset.delMenuImg, 10);
+              const patches = readStoreJson(MENU_IMGS_KEY, {});
+              if (Array.isArray(patches[menuKey])) {
+                patches[menuKey].splice(idx, 1);
+                writeStoreJson(MENU_IMGS_KEY, patches);
+                draw(true);
+                showToast('已移除菜单图');
+              }
+            };
+          });
+
+          const addDishBtn = document.getElementById('btn-add-custom-dish');
+          if (addDishBtn) addDishBtn.onclick = function () { openAddCustomDishModal(stateCtx); };
+
+          const resetBtn = document.getElementById('btn-reset-menu-sel');
+          if (resetBtn) {
+            resetBtn.onclick = function () {
+              resetMenuSel(menuKey);
+              render();
+              draw(true);
+              showToast('已恢复默认备选菜单');
+            };
+          }
+
+          const imgFileBtn = document.getElementById('btn-menu-img-file');
+          if (imgFileBtn) {
+            imgFileBtn.onclick = function () {
+              activeMenuImgContext = { ...stateCtx, redraw: () => openMenuDrawer(stateCtx) };
+              const input = document.getElementById('menu-img-file-input');
+              input.value = '';
+              input.click();
+            };
+          }
+
+          const imgUrlBtn = document.getElementById('btn-menu-img-url');
+          if (imgUrlBtn) imgUrlBtn.onclick = function () { openMenuImgUrlModal(stateCtx); };
+
+          const orderBtn = document.getElementById('btn-open-order-card');
+          if (orderBtn) orderBtn.onclick = function () { openDishOrderCard(stateCtx); };
+        }
+
+        draw(false);
+      }
+
+      /* 极简「给店员看」大字日文点单卡（仅日文菜名 + 份数，无多余按钮） */
+      function openDishOrderCard(menuCtx) {
+        const menuObj = getMenuObj(menuCtx.menuId);
+        const menuKey = getMenuKey(menuCtx.menuId, menuCtx.fallbackId);
+        const { items, totalQty } = getSelectedDishes(menuKey, menuObj);
+        if (!items.length) return showToast('请先选择菜品');
+
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `
+          <div class="showcard-overlay" role="dialog" aria-modal="true">
+            <div class="showcard-top">
+              <div>
+                <div class="showcard-phrase" style="color:#18191C">すみません、<br />こちらをお願いします。</div>
+              </div>
+              <button class="icon-btn" data-action="close-modal" aria-label="关闭">${ICONS.close}</button>
+            </div>
+
+            <div class="showcard-center" style="justify-content:flex-start;overflow-y:auto">
+              ${items.map(it => `
+                <div class="order-item-row">
+                  <div style="min-width:0;flex:1">
+                    <div class="order-jp-text">${esc(it.jp || it.cn)}</div>
+                    ${it.jp ? `<div class="order-cn-text">${esc(it.cn)}</div>` : ''}
+                  </div>
+                  <div class="order-qty-badge">× ${it.qty}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="showcard-foot" style="align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:12px">
+              <div style="font-size:17px;font-weight:800">合計 ${totalQty} 品</div>
+              <button class="btn-primary" id="btn-back-to-menu" style="flex:0 0 auto;padding:0 20px">返回菜单</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btn-back-to-menu').onclick = function () {
+          openMenuDrawer(menuCtx);
+        };
+      }
+
+      function openAddCustomDishModal(menuCtx) {
+        const menuKey = getMenuKey(menuCtx.menuId, menuCtx.fallbackId);
+        openModal(
+          '临时加一道备选菜',
+          `
+            <form id="custom-dish-form" class="field-group" style="gap:12px">
+              <div class="field-group">
+                <label class="field-label">中文菜名 *</label>
+                <input class="field-input" name="cn" placeholder="例如：厚切盐烤牛舌" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label">日文原名（选填，大字点单卡优先显示）</label>
+                <input class="field-input" name="jp" placeholder="例如：厚切りタン塩" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">价格（日元 JPY，选填）</label>
+                <input class="field-input" type="number" min="0" step="1" name="price" placeholder="例如：2400" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">简短备注（选填）</label>
+                <input class="field-input" name="desc" placeholder="例如：少盐、五分熟" />
+              </div>
+            </form>
+          `,
+          `
+            <button class="btn-secondary" id="btn-cancel-custom-dish">返回</button>
+            <button class="btn-primary" type="submit" form="custom-dish-form">加入备选清单</button>
+          `
+        );
+
+        document.getElementById('btn-cancel-custom-dish').onclick = function () { openMenuDrawer(menuCtx); };
+        document.getElementById('custom-dish-form').onsubmit = function (e) {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const cn = (fd.get('cn') || '').trim();
+          if (!cn) return;
+          const jp = (fd.get('jp') || '').trim();
+          const price = parseInt(fd.get('price'), 10) || 0;
+          const desc = (fd.get('desc') || '').trim();
+          const dishId = 'u_dish_' + Date.now();
+          const sel = getMenuSel(menuKey);
+          sel.customItems.push({ id: dishId, cn, jp, price, desc });
+          sel.quantities[dishId] = 1;
+          saveMenuSel(menuKey, sel);
+          render();
+          openMenuDrawer(menuCtx);
+          showToast('已加入备选清单');
+        };
+      }
+
+      function openMenuImgUrlModal(menuCtx) {
+        const menuKey = getMenuKey(menuCtx.menuId, menuCtx.fallbackId);
+        openModal(
+          '贴入菜单图片网址',
+          `
+            <form id="menu-img-url-form" class="field-group" style="gap:12px">
+              <div class="field-group">
+                <label class="field-label">图片链接（https:// 或 ./images/...）*</label>
+                <input class="field-input" name="url" placeholder="https://..." required />
+              </div>
+              <div class="field-group">
+                <label class="field-label">说明文字（选填）</label>
+                <input class="field-input" name="cap" placeholder="例如：翻译菜单第 1 页" />
+              </div>
+            </form>
+          `,
+          `
+            <button class="btn-secondary" id="btn-cancel-img-url">返回</button>
+            <button class="btn-primary" type="submit" form="menu-img-url-form">添加</button>
+          `
+        );
+
+        document.getElementById('btn-cancel-img-url').onclick = function () { openMenuDrawer(menuCtx); };
+        document.getElementById('menu-img-url-form').onsubmit = function (e) {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const url = (fd.get('url') || '').trim();
+          const cap = (fd.get('cap') || '').trim() || '菜单翻译图';
+          if (!url) return;
+          const patches = readStoreJson(MENU_IMGS_KEY, {});
+          if (!Array.isArray(patches[menuKey])) patches[menuKey] = [];
+          patches[menuKey].push({ url, caption: cap });
+          writeStoreJson(MENU_IMGS_KEY, patches);
+          openMenuDrawer(menuCtx);
+          showToast('已添加菜单原图');
+        };
       }
 
       /* Modals */
@@ -3111,6 +4127,7 @@
                 <label class="field-label">人数 / 座位备注</label>
                 <input class="field-input" name="party" value="${esc(data.party || '')}" placeholder="如：2 位 · 窗边席" />
               </div>
+              ${renderMenuOptionsSelect(data.menuId)}
             ` : ''}
             <div class="field-group">
               <label class="field-label">营业时间（可选）</label>
@@ -3173,6 +4190,8 @@
             code: (fd.get('code') || '').trim(),
             seat: (fd.get('seat') || '').trim(),
             party: (fd.get('party') || '').trim(),
+            menuId: (fd.get('menuId') || '').trim(),
+            alternatives: (!isNew && Array.isArray(item.alternatives)) ? item.alternatives : undefined,
             note: (fd.get('note') || '').trim(),
             done: isNew ? false : Boolean(item.done)
           };
@@ -3251,6 +4270,7 @@
                 <label class="field-label">Google Maps 链接（可选）</label>
                 <input class="field-input" name="mapUrl" value="${esc(b.mapUrl || '')}" placeholder="https://maps.app.goo.gl/..." />
               </div>
+              ${renderMenuOptionsSelect(b.menuId)}
               <div class="field-group">
                 <label class="field-label">备注（什么时候启用）</label>
                 <textarea class="field-textarea" name="note" placeholder="如：下雨替代 / 主餐厅排队太久时切换">${esc(b.note || '')}</textarea>
@@ -3278,6 +4298,7 @@
             location: fd.get('location').trim(),
             localAddress: fd.get('localAddress').trim(),
             mapUrl: fd.get('mapUrl').trim(),
+            menuId: (fd.get('menuId') || '').trim(),
             note: fd.get('note').trim()
           };
           if (isNew) {
@@ -3348,6 +4369,7 @@
             hours: b.hours || '',
             closedDays: Array.isArray(b.closedDays) ? [...b.closedDays] : [],
             mapUrl: b.mapUrl || '',
+            menuId: b.menuId || '',
             code: '',
             party: '',
             note: b.note || '',
@@ -3536,6 +4558,18 @@
           titleEl.textContent = `${state.title || '旅行行程'} · 只读清单`;
         }
 
+        // 将当前共享菜单内联兜底写入导出单文件，保证脱离 data/menus.js 单独打开依然完整可用
+        const oldFallback = clone.querySelector('#inline-menus-fallback');
+        if (oldFallback) oldFallback.remove();
+        const menusPayload = JSON.stringify(getMenusRoot()).replace(/</g, '\\u003c');
+        const fallbackScript = document.createElement('script');
+        fallbackScript.id = 'inline-menus-fallback';
+        fallbackScript.textContent = `window.NIPPON_MENUS = window.NIPPON_MENUS || ${menusPayload};`;
+        const cfgEl = clone.querySelector('#initial-trip-config');
+        if (cfgEl && cfgEl.parentNode) {
+          cfgEl.parentNode.insertBefore(fallbackScript, cfgEl);
+        }
+
         const htmlString = '<!DOCTYPE html>\n' + clone.outerHTML;
         triggerDownload(`${sanitizeFilename(state.title)}-只读版.html`, htmlString, 'text/html;charset=utf-8');
         closeModal();
@@ -3703,10 +4737,31 @@
           }
           return;
         }
+        if (action === 'switch-alt') {
+          const itemId = target.dataset.itemId;
+          const altId = target.dataset.altId || 'main';
+          if (itemId) {
+            ui.activeAltByItem[itemId] = altId;
+            render();
+          }
+          return;
+        }
+        if (action === 'open-menu-drawer') {
+          openMenuDrawer({
+            menuId: target.dataset.menuId || '',
+            fallbackId: target.dataset.fallbackId || '',
+            title: target.dataset.title || '餐厅菜单',
+            dayId: target.dataset.dayId || '',
+            itemId: target.dataset.itemId || '',
+            backupId: target.dataset.backupId || ''
+          });
+          return;
+        }
         if (action === 'show-item-card') {
           const day = state.days.find(d => d.id === target.dataset.dayId);
-          const it = day && day.items.find(x => x.id === target.dataset.itemId);
-          if (!it) return;
+          const rawIt = day && day.items.find(x => x.id === target.dataset.itemId);
+          if (!rawIt) return;
+          const it = getEffectiveItem(rawIt);
           if (it.type === 'transport') {
             const entries = [];
             if (it.fromLocation || it.fromLabel) {
@@ -3889,6 +4944,42 @@
         reader.readAsText(file);
         e.target.value = '';
       });
+
+      document.getElementById('menu-img-file-input').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !activeMenuImgContext) return;
+        const ctx = activeMenuImgContext;
+        const menuKey = getMenuKey(ctx.menuId, ctx.fallbackId);
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement('canvas');
+            const maxW = 1100;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            const patches = readStoreJson(MENU_IMGS_KEY, {});
+            if (!Array.isArray(patches[menuKey])) patches[menuKey] = [];
+            patches[menuKey].push({ url: dataUrl, caption: '菜单翻译图' });
+            writeStoreJson(MENU_IMGS_KEY, patches);
+            ctx.redraw();
+            showToast('已添加菜单原图');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      function syncOfflineBanner() {
+        const el = document.getElementById('offline-banner');
+        if (el) el.classList.toggle('show', !navigator.onLine);
+      }
+      window.addEventListener('online', syncOfflineBanner);
+      window.addEventListener('offline', syncOfflineBanner);
 
       // Refresh Next-Up highlight periodically while open on today
       setInterval(() => {

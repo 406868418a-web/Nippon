@@ -1,12 +1,11 @@
-const CACHE_NAME = 'nippon-travel-v1';
+const CACHE_NAME = 'nippon-itinerary-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './data/places.js',
+  './travel-itinerary-template.html',
+  './data/menus.js',
   './manifest.json',
-  './assets/icon.svg',
-  './assets/leaflet/leaflet.css',
-  './assets/leaflet/leaflet.js'
+  './assets/icon.svg'
 ];
 
 self.addEventListener('install', (event) => {

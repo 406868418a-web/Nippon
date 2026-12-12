@@ -1,11 +1,11 @@
 {
-  "name": "Nippon · 日本旅行地图",
+  "name": "Nippon · 日本旅行行程清单",
   "short_name": "Nippon",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#faf8f5",
-  "theme_color": "#c73e3a",
+  "background_color": "#F6F6F3",
+  "theme_color": "#F6F6F3",
   "icons": [
     {
       "src": "./assets/icon.svg",
