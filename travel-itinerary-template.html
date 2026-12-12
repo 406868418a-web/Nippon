@@ -1,0 +1,3907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F6F3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="手机端旅行行程与清单模板，支持自动定位今日与下一站、递给司机看大字卡、Plan B 备选池转正、公休日冲突预警与 Google Maps 导航联动。" />
+  <title>旅行行程清单 · 移动模板</title>
+  <style>
+    :root {
+      --bg-outer: #ECECE7;
+      --bg-page: #F6F6F3;
+      --surface: #FFFFFF;
+      --surface-subtle: #F2F2EE;
+      --border: #E5E4DE;
+      --border-strong: #D4D3CB;
+
+      --ink: #18191C;
+      --ink-secondary: #525660;
+      --ink-muted: #7C818D;
+
+      --accent: #1F5EFF;
+      --accent-soft: #EBF1FF;
+      --accent-ink: #1647C8;
+
+      --cat-transport-bg: #EAF3FF;
+      --cat-transport-ink: #0F52BA;
+      --cat-dining-bg: #FFF2E5;
+      --cat-dining-ink: #B64900;
+      --cat-activity-bg: #E9F7EF;
+      --cat-activity-ink: #146C43;
+      --cat-hotel-bg: #F1EEFF;
+      --cat-hotel-ink: #5138B8;
+      --cat-planb-bg: #F3F0EB;
+      --cat-planb-ink: #6B4F2B;
+
+      --status-ok-bg: #E6F6EC;
+      --status-ok-ink: #126B3E;
+      --status-warn-bg: #FFF1DF;
+      --status-warn-ink: #A94B00;
+      --status-danger-bg: #FDECEC;
+      --status-danger-ink: #B42318;
+      --status-neutral-bg: #EFEFED;
+      --status-neutral-ink: #555A64;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --shadow-card: 0 1px 2px rgba(18, 22, 33, 0.04), 0 4px 12px rgba(18, 22, 33, 0.03);
+      --shadow-sheet: 0 -8px 32px rgba(18, 22, 33, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-outer);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app-shell {
+      max-width: 500px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg-page);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 12px 40px rgba(0, 0, 0, 0.06);
+    }
+
+    @media (max-width: 520px) {
+      html, body {
+        background: var(--bg-page);
+      }
+      .app-shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* Sticky Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 246, 243, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px 10px;
+    }
+
+    .trip-identity {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .trip-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trip-meta {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+    }
+
+    .mode-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      color: var(--ink-secondary);
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .mode-btn.active.is-edit {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-secondary);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .readonly-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .edit-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 16px;
+      background: #1C2029;
+      color: #F4F5F7;
+      font-size: 12px;
+    }
+
+    .edit-banner-btn {
+      color: #93B4FF;
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* Day Strip */
+    .day-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .day-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-pill {
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 68px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .day-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(24, 25, 28, 0.16);
+    }
+
+    .day-pill-num {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .today-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .day-pill.active .today-tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .day-pill-date {
+      font-size: 11px;
+      opacity: 0.78;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-pill-add {
+      flex-shrink: 0;
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1.5px dashed var(--border-strong);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 14px 16px calc(88px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .day-headline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 2px 0;
+    }
+
+    .day-headline h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .day-headline-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Next-Up Banner (Shown on Today) */
+    .nextup-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      background: #1B2436;
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(24, 34, 58, 0.16);
+    }
+
+    .nextup-left {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .nextup-kicker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #9CC0FF;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nextup-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nextup-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nextup-nav-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      background: #2E74FF;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .nextup-nav-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px;
+      text-align: left;
+    }
+
+    .accordion-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .section-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-icon.carry {
+      background: #E9F6F4;
+      color: #0E7466;
+    }
+
+    .section-icon.hotel {
+      background: var(--cat-hotel-bg);
+      color: var(--cat-hotel-ink);
+    }
+
+    .section-icon.planb {
+      background: var(--cat-planb-bg);
+      color: var(--cat-planb-ink);
+    }
+
+    .accordion-titles {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .accordion-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .accordion-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .accordion-subtitle {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chevron {
+      color: var(--ink-muted);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .chevron.open {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid #F1F1ED;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      line-height: 1.5;
+    }
+
+    .badge-transport { background: var(--cat-transport-bg); color: var(--cat-transport-ink); }
+    .badge-dining    { background: var(--cat-dining-bg); color: var(--cat-dining-ink); }
+    .badge-activity  { background: var(--cat-activity-bg); color: var(--cat-activity-ink); }
+    .badge-hotel     { background: var(--cat-hotel-bg); color: var(--cat-hotel-ink); }
+    .badge-planb     { background: var(--cat-planb-bg); color: var(--cat-planb-ink); }
+    .badge-next      { background: #1B2436; color: #FFFFFF; }
+
+    .badge-ok      { background: var(--status-ok-bg); color: var(--status-ok-ink); }
+    .badge-warn    { background: var(--status-warn-bg); color: var(--status-warn-ink); }
+    .badge-danger  { background: var(--status-danger-bg); color: var(--status-danger-ink); }
+    .badge-neutral { background: var(--status-neutral-bg); color: var(--status-neutral-ink); }
+
+    /* Closed-day warning strip inside card */
+    .closed-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--status-danger-bg);
+      color: var(--status-danger-ink);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    /* Checklist rows */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-top: 8px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      transition: background 0.12s ease;
+    }
+
+    .check-row:active {
+      background: var(--surface-subtle);
+    }
+
+    .check-box {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 1.8px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--surface);
+      transition: all 0.14s ease;
+    }
+
+    .check-row.checked .check-box {
+      background: #146C43;
+      border-color: #146C43;
+      color: #FFFFFF;
+    }
+
+    .check-label {
+      flex: 1;
+      font-size: 14px;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .check-row.checked .check-label {
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+
+    .inline-add-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .inline-input {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .inline-input:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+    }
+
+    .btn-small {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Detail rows */
+    .info-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 11px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .info-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .info-line svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--ink-muted);
+    }
+
+    .copy-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .copy-chip:active {
+      background: var(--border);
+    }
+
+    .note-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #F8F8F5;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* Action Buttons */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 11px;
+    }
+
+    .map-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 33px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.14s ease;
+    }
+
+    .map-btn:active {
+      transform: scale(0.96);
+    }
+
+    .map-btn.primary {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .map-btn.nav {
+      background: #1A73E8;
+      color: #FFFFFF;
+    }
+
+    .map-btn.showcard {
+      background: #EFEFED;
+      color: #18191C;
+    }
+
+    .map-btn.promote {
+      background: #E9F7EF;
+      color: #146C43;
+    }
+
+    .map-btn.ghost {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px 0;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    /* Timeline */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .timeline-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 13px 14px;
+      transition: opacity 0.16s ease, background 0.16s ease;
+    }
+
+    .timeline-card.is-next {
+      background: #FAFBFD;
+      border-color: #B7C9F7;
+      box-shadow: 0 2px 10px rgba(31, 94, 255, 0.08);
+    }
+
+    .timeline-card.is-done {
+      opacity: 0.6;
+    }
+
+    .tl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tl-time-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tl-time {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .tl-done-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      border: 1.8px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .timeline-card.is-done .tl-done-btn {
+      background: #146C43;
+      border-color: #146C43;
+      color: #FFFFFF;
+    }
+
+    .tl-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .timeline-card.is-done .tl-title {
+      text-decoration: line-through;
+    }
+
+    .tl-route {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .tl-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 7px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .tl-meta-row svg {
+      flex-shrink: 0;
+      color: var(--ink-muted);
+    }
+
+    /* Plan B inner items */
+    .planb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 10px;
+    }
+
+    .planb-item {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: #FAF9F6;
+      border: 1px solid #ECEAE3;
+    }
+
+    .add-item-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .add-type-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px dashed var(--border-strong);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .add-type-btn:active {
+      background: var(--surface-subtle);
+    }
+
+    /* Overview Tab */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .filter-chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .summary-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 10px;
+      text-align: center;
+    }
+
+    .summary-num {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .summary-num.warn {
+      color: var(--status-warn-ink);
+    }
+
+    .summary-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .overview-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin: 4px 2px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Packing Tab */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: #146C43;
+      transition: width 0.25s ease;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 500px;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 4px;
+      border-radius: 12px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 0.14s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--ink);
+    }
+
+    .nav-btn.active .nav-icon-wrap {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .nav-icon-wrap {
+      width: 40px;
+      height: 26px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(18, 22, 33, 0.48);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: fadeIn 0.16s ease;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @media (min-width: 560px) {
+      .modal-sheet {
+        border-radius: 20px;
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(31, 94, 255, 0.12);
+    }
+
+    .field-textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    /* Closed-day multi-select chips */
+    .weekday-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .weekday-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .weekday-chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .weekday-chip:has(input:checked) {
+      background: var(--status-danger-bg);
+      border-color: #E8A6A1;
+      color: var(--status-danger-ink);
+    }
+
+    .modal-foot {
+      display: flex;
+      gap: 10px;
+      padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-danger {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--status-danger-bg);
+      color: var(--status-danger-ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Fullscreen Show Card (For Driver / Staff) */
+    .showcard-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 22px calc(22px + env(safe-area-inset-bottom, 0px));
+      animation: fadeIn 0.16s ease;
+    }
+
+    .showcard-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .showcard-phrase {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-ink);
+      line-height: 1.3;
+    }
+
+    .showcard-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 0;
+      gap: 14px;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .showcard-tabs {
+      display: inline-flex;
+      gap: 8px;
+      align-self: flex-start;
+    }
+
+    .showcard-main-text {
+      font-size: clamp(26px, 7.6vw, 42px);
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      color: #0D0E10;
+      word-break: break-word;
+    }
+
+    .showcard-cn-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #F4F4F0;
+      color: var(--ink-secondary);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .showcard-foot {
+      display: flex;
+      gap: 10px;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .share-option-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      width: 100%;
+    }
+
+    .share-option-card:active {
+      background: var(--surface-subtle);
+    }
+
+    .share-option-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .share-option-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 18px;
+      color: var(--ink-muted);
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: rgba(24, 25, 28, 0.94);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+      animation: fadeIn 0.15s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root" class="app-shell"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <input id="json-file-input" type="file" accept="application/json,.json" style="display:none" />
+
+  <script id="initial-trip-config" type="application/json">
+  {
+    "id": "tokyo-demo-2026-v2",
+    "readOnly": false,
+    "title": "东京 3 日微旅行",
+    "subtitle": "2026/10/01 – 10/03 · 示例模板（可切换编辑或清空新建）",
+    "driverPhrase": "ここへお願いします / Please take me here",
+    "days": [
+      {
+        "id": "day-1",
+        "date": "2026-10-01",
+        "weekday": "周四",
+        "title": "抵达东京 · 新宿初探",
+        "hotel": {
+          "none": false,
+          "name": "格拉斯丽新宿酒店 Hotel Gracery Shinjuku",
+          "status": "已订",
+          "checkIn": "15:00",
+          "checkOut": "11:00",
+          "code": "BK-8849201",
+          "location": "Hotel Gracery Shinjuku, Kabukicho, Tokyo",
+          "localAddress": "ホテルグレイスリー新宿\n〒160-8466 東京都新宿区歌舞伎町1-19-1",
+          "mapUrl": "",
+          "note": "JR 新宿站东口步行约 5 分钟，8 楼办理入住，可提前免费寄存行李。"
+        },
+        "carryList": [
+          { "id": "c1-1", "text": "护照原件 & Visit Japan Web 入境码截图", "checked": true },
+          { "id": "c1-2", "text": "Suica 西瓜卡（手机 Apple Pay / 实体卡）", "checked": true },
+          { "id": "c1-3", "text": "移动电源 + 数据线", "checked": false },
+          { "id": "c1-4", "text": "轻量折叠伞", "checked": false }
+        ],
+        "items": [
+          {
+            "id": "i1-1",
+            "type": "transport",
+            "mode": "机票",
+            "time": "09:00",
+            "endTime": "13:10",
+            "title": "ANA 全日空 NH920",
+            "status": "已买",
+            "fromLocation": "Shanghai Pudong International Airport Terminal 2",
+            "toLocation": "Narita International Airport Terminal 1",
+            "fromLabel": "上海浦东 T2",
+            "toLabel": "东京成田 T1",
+            "localAddress": "成田国際空港 第1ターミナル\nNarita Airport Terminal 1",
+            "code": "6K8M2P",
+            "seat": "18A / 18B",
+            "mapUrl": "",
+            "note": "提前 2.5 小时到达值机，含 2 件 23kg 托运行李。",
+            "done": false
+          },
+          {
+            "id": "i1-2",
+            "type": "transport",
+            "mode": "车票",
+            "time": "14:15",
+            "endTime": "15:35",
+            "title": "成田特快 N'EX 30 号",
+            "status": "未买",
+            "fromLocation": "Narita Airport Terminal 1 Station",
+            "toLocation": "Shinjuku Station",
+            "fromLabel": "成田 T1 站",
+            "toLabel": "新宿站",
+            "localAddress": "JR新宿駅 東口\nJR Shinjuku Station East Exit",
+            "code": "",
+            "seat": "全车指定席",
+            "mapUrl": "",
+            "note": "入境后在 B1 JR 红色售票机或柜台买往返优惠票（5000日元）。",
+            "done": false
+          },
+          {
+            "id": "i1-3",
+            "type": "activity",
+            "time": "16:30",
+            "endTime": "18:00",
+            "title": "东京都厅北展望室日落",
+            "status": "计划中",
+            "location": "Tokyo Metropolitan Government Building, Shinjuku",
+            "localAddress": "東京都庁 第一本庁舎 45階展望室\n東京都新宿区西新宿2-8-1",
+            "hours": "09:30–22:00",
+            "closedDays": ["周一"],
+            "mapUrl": "",
+            "code": "",
+            "note": "45 层展望室免费入场，天晴时可远眺富士山剪影。",
+            "done": false
+          },
+          {
+            "id": "i1-4",
+            "type": "dining",
+            "time": "19:00",
+            "endTime": "20:30",
+            "title": "叙叙苑 游玄亭 新宿店",
+            "status": "已预定",
+            "location": "Jojoen Yugentei Shinjuku",
+            "localAddress": "叙々苑 游玄亭 新宿\n東京都新宿区歌舞伎町1-10-7 叙々苑ビル",
+            "hours": "11:30–22:30",
+            "closedDays": [],
+            "mapUrl": "",
+            "code": "RES-9021",
+            "party": "2 位 · 窗边席",
+            "note": "已预约 19:00，建议提前 10 分钟到店；必点壶渍牛肋条、盐烤牛舌。",
+            "done": false
+          }
+        ],
+        "backups": [
+          {
+            "id": "b1-1",
+            "type": "dining",
+            "tag": "备选饭店",
+            "title": "六歌仙 新宿西口（烤肉自助）",
+            "location": "Rokkasen Shinjuku West",
+            "localAddress": "焼肉の和民 / 六歌仙 新宿西口1号館\n東京都新宿区西新宿1-3-1 サンフラワービル6F",
+            "hours": "11:00–23:00",
+            "closedDays": [],
+            "mapUrl": "",
+            "note": "如果航班晚点错过预约，可改去这家，营业到较晚。"
+          },
+          {
+            "id": "b1-2",
+            "type": "activity",
+            "tag": "雨天备选",
+            "title": "新宿伊势丹百货地下美食街 & 茑屋书店",
+            "location": "Isetan Shinjuku",
+            "localAddress": "伊勢丹 新宿店\n東京都新宿区新宿3-14-1",
+            "hours": "10:00–20:00",
+            "closedDays": [],
+            "mapUrl": "",
+            "note": "全室内免淋雨，地铁新宿三丁目直连。"
+          }
+        ]
+      },
+      {
+        "id": "day-2",
+        "date": "2026-10-02",
+        "weekday": "周五",
+        "title": "浅草寺 · 银座 · 涩谷日落",
+        "hotel": {
+          "none": false,
+          "name": "格拉斯丽新宿酒店 Hotel Gracery Shinjuku",
+          "status": "已订",
+          "checkIn": "连住",
+          "checkOut": "明日 11:00",
+          "code": "BK-8849201",
+          "location": "Hotel Gracery Shinjuku, Kabukicho, Tokyo",
+          "localAddress": "ホテルグレイスリー新宿\n〒160-8466 東京都新宿区歌舞伎町1-19-1",
+          "mapUrl": "",
+          "note": "连住第 2 晚，无需换房。"
+        },
+        "carryList": [
+          { "id": "c2-1", "text": "护照原件（银座免税购物必带）", "checked": false },
+          { "id": "c2-2", "text": "SHIBUYA SKY 电子门票二维码", "checked": false },
+          { "id": "c2-3", "text": "轻便环保购物袋", "checked": false },
+          { "id": "c2-4", "text": "舒适运动鞋（今日步数 15000+）", "checked": false }
+        ],
+        "items": [
+          {
+            "id": "i2-1",
+            "type": "activity",
+            "time": "09:30",
+            "endTime": "11:30",
+            "title": "浅草寺 · 雷门 & 仲见世商店街",
+            "status": "计划中",
+            "location": "Senso-ji Temple, Asakusa, Tokyo",
+            "localAddress": "浅草寺 雷門\n東京都台東区浅草2-3-1",
+            "hours": "06:30–17:00（商店街约 09:30 开）",
+            "closedDays": [],
+            "mapUrl": "",
+            "code": "",
+            "note": "早点到避开旅行团，顺路可去隅田公园拍晴空塔。",
+            "done": false
+          },
+          {
+            "id": "i2-2",
+            "type": "dining",
+            "time": "12:00",
+            "endTime": "13:30",
+            "title": "浅草今半 国际通本店（寿喜烧）",
+            "status": "待预定",
+            "location": "Asakusa Imahan Kokusai Dori",
+            "localAddress": "浅草今半 国際通り本店\n東京都台東区西浅草3-1-12",
+            "hours": "11:30–20:30",
+            "closedDays": ["周二"],
+            "mapUrl": "",
+            "code": "",
+            "party": "2 位",
+            "note": "午市套餐性价比高；若未约上，11:15 前到店现场排队。",
+            "done": false
+          },
+          {
+            "id": "i2-3",
+            "type": "activity",
+            "time": "14:30",
+            "endTime": "16:40",
+            "title": "银座逛街 · GINZA SIX 茑屋书店",
+            "status": "计划中",
+            "location": "GINZA SIX, Tokyo",
+            "localAddress": "GINZA SIX\n東京都中央区銀座6-10-1",
+            "hours": "10:30–20:30",
+            "closedDays": [],
+            "mapUrl": "",
+            "code": "",
+            "note": "6 楼茑屋书店 + 顶楼屋顶花园免费开放。",
+            "done": false
+          },
+          {
+            "id": "i2-4",
+            "type": "activity",
+            "time": "17:20",
+            "endTime": "19:00",
+            "title": "SHIBUYA SKY 涩谷展望台日落场",
+            "status": "已购票",
+            "location": "SHIBUYA SKY, Shibuya Scramble Square",
+            "localAddress": "SHIBUYA SKY（渋谷スクランブルスクエア 14F入口）\n東京都渋谷区渋谷2-24-12",
+            "hours": "10:00–22:30（最晚入场 21:20）",
+            "closedDays": [],
+            "mapUrl": "",
+            "code": "SKY-4418",
+            "note": "17:20–17:40 入场场次；上露天平台前需存包和帽子（100日元硬币可退）。",
+            "done": false
+          },
+          {
+            "id": "i2-5",
+            "type": "dining",
+            "time": "19:45",
+            "endTime": "20:45",
+            "title": "一兰拉面 涩谷店",
+            "status": "无需预定",
+            "location": "Ichiran Shibuya, Tokyo",
+            "localAddress": "一蘭 渋谷店\n東京都渋谷区宇田川町13-7 コヤスワンB1F",
+            "hours": "24 小时营业",
+            "closedDays": [],
+            "mapUrl": "",
+            "code": "",
+            "party": "2 位",
+            "note": "现场自动贩卖机点单，可自由选汤浓淡与面条硬度。",
+            "done": false
+          }
+        ],
+        "backups": [
+          {
+            "id": "b2-1",
+            "type": "dining",
+            "tag": "备选饭店",
+            "title": "浅草 鳗鱼饭 色川（若今半排队过长）",
+            "location": "Unagi Irokawa Asakusa",
+            "localAddress": "うなぎ 色川\n東京都台東区雷門2-6-11",
+            "hours": "11:30–14:00（卖完即止）",
+            "closedDays": ["周日", "周五"],
+            "mapUrl": "",
+            "note": "示例演示：公休日设为周五/周日，会自动在周五触发「今日公休」警告！"
+          },
+          {
+            "id": "b2-2",
+            "type": "activity",
+            "tag": "顺路逛",
+            "title": "涩谷 PARCO 6 楼（任天堂 & 宝可梦中心）",
+            "location": "Shibuya PARCO",
+            "localAddress": "渋谷PARCO 6F\n東京都渋谷区宇田川町15-1",
+            "hours": "10:00–21:00",
+            "closedDays": [],
+            "mapUrl": "",
+            "note": "如遇下雨 SHIBUYA SKY 停开露天层，可来这里逛。"
+          }
+        ]
+      },
+      {
+        "id": "day-3",
+        "date": "2026-10-03",
+        "weekday": "周六",
+        "title": "镰仓海岸一日游 · 夜间返程",
+        "hotel": {
+          "none": true,
+          "name": "今日返程（无当晚住宿）",
+          "status": "无需预定",
+          "checkIn": "",
+          "checkOut": "11:00 前退房",
+          "code": "",
+          "location": "Shinjuku Station South Exit",
+          "localAddress": "JR新宿駅 南口 コインロッカー\nJR Shinjuku Station South Exit Coin Lockers",
+          "mapUrl": "",
+          "note": "早上退房后把大件行李寄存在新宿站南口储物柜，或继续寄存酒店前台。"
+        },
+        "carryList": [
+          { "id": "c3-1", "text": "护照原件 & 登机牌/值机码", "checked": false },
+          { "id": "c3-2", "text": "全部打包好待寄存的行李箱", "checked": false },
+          { "id": "c3-3", "text": "防风薄外套（镰仓海边傍晚风大）", "checked": false },
+          { "id": "c3-4", "text": "少量现金硬币（存包柜与江之电沿线小店）", "checked": false }
+        ],
+        "items": [
+          {
+            "id": "i3-1",
+            "type": "transport",
+            "mode": "车票",
+            "time": "08:40",
+            "endTime": "09:50",
+            "title": "小田急电铁 → 江之电（镰仓周游券）",
+            "status": "已买",
+            "fromLocation": "Shinjuku Station Odakyu Line",
+            "toLocation": "Kamakurakokomae Station",
+            "fromLabel": "新宿站",
+            "toLabel": "镰仓高校前站",
+            "localAddress": "江ノ島電鉄 鎌倉高校前駅\nKamakurakokomae Station",
+            "code": "ODQ-7712",
+            "seat": "自由席",
+            "mapUrl": "",
+            "note": "新宿出发至藤泽换乘江之电，周游券当日可无限次搭乘江之电。",
+            "done": false
+          },
+          {
+            "id": "i3-2",
+            "type": "activity",
+            "time": "10:00",
+            "endTime": "12:00",
+            "title": "镰仓高校前道口 & 七里滨海岸漫步",
+            "status": "计划中",
+            "location": "Kamakurakokomae Station, Kanagawa",
+            "localAddress": "鎌倉高校前 踏切\n神奈川県鎌倉市腰越1-1-25",
+            "hours": "全天开放",
+            "closedDays": [],
+            "mapUrl": "",
+            "code": "",
+            "note": "海边拍照注意车辆安全，顺路可坐一站去江之岛或长谷寺。",
+            "done": false
+          },
+          {
+            "id": "i3-3",
+            "type": "dining",
+            "time": "12:30",
+            "endTime": "14:00",
+            "title": "Bills 七里滨店（海景松饼）",
+            "status": "已预定",
+            "location": "bills Shichirigahama",
+            "localAddress": "bills 七里ヶ浜\n神奈川県鎌倉市七里ガ浜1-1-1 WEEKEND HOUSE ALLEY 2F",
+            "hours": "07:00–21:00",
+            "closedDays": [],
+            "mapUrl": "",
+            "code": "BL-3309",
+            "party": "2 位 · 露台",
+            "note": "招牌 Ricotta 香蕉松饼、炒蛋吐司，面朝湘南海岸。",
+            "done": false
+          },
+          {
+            "id": "i3-4",
+            "type": "transport",
+            "mode": "机票",
+            "time": "19:30",
+            "endTime": "22:00",
+            "title": "日本航空 JL081",
+            "status": "已值机",
+            "fromLocation": "Haneda Airport Terminal 3",
+            "toLocation": "Shanghai Hongqiao International Airport Terminal 1",
+            "fromLabel": "东京羽田 T3",
+            "toLabel": "上海虹桥 T1",
+            "localAddress": "羽田空港 第3ターミナル（国際線）\nHaneda Airport Terminal 3",
+            "code": "9X2PLQ",
+            "seat": "24A / 24B",
+            "mapUrl": "",
+            "note": "16:30 前回新宿取行李，乘山手线至滨松町转东京单轨电车直达羽田 T3。",
+            "done": false
+          }
+        ],
+        "backups": [
+          {
+            "id": "b3-1",
+            "type": "activity",
+            "tag": "雨天备选",
+            "title": "新江之岛水族馆",
+            "location": "Enoshima Aquarium",
+            "localAddress": "新江ノ島水族館\n神奈川県藤沢市片瀬海岸2-19-1",
+            "hours": "09:00–17:00",
+            "closedDays": [],
+            "mapUrl": "",
+            "note": "海边下雨刮大风时的绝佳室内替代，水母展厅非常出片。"
+          }
+        ]
+      }
+    ],
+    "packing": [
+      {
+        "id": "p-cat-1",
+        "category": "证件与金融",
+        "items": [
+          { "id": "p1", "text": "护照（检查有效期 > 6 个月） & 签证页", "checked": true },
+          { "id": "p2", "text": "Visa / Mastercard 实体信用卡 + 少量当地现金", "checked": true },
+          { "id": "p3", "text": "机票行程单 & 酒店确认单离线 PDF / 截图", "checked": false }
+        ]
+      },
+      {
+        "id": "p-cat-2",
+        "category": "电子设备与网络",
+        "items": [
+          { "id": "p4", "text": "漫游流量包 / eSIM 提前开通并测试", "checked": true },
+          { "id": "p5", "text": "手机充电器、快充头、移动电源（随身登机）", "checked": false },
+          { "id": "p6", "text": "多口排插 / 目标国家转换插头", "checked": false }
+        ]
+      },
+      {
+        "id": "p-cat-3",
+        "category": "衣物与个人护理",
+        "items": [
+          { "id": "p7", "text": "3 天换洗衣物 + 防风薄外套 + 睡衣", "checked": false },
+          { "id": "p8", "text": "常用药（肠胃药、晕车药、创可贴、退烧药）", "checked": false },
+          { "id": "p9", "text": "护肤品小样（随身液体单瓶 ≤ 100ml）", "checked": false }
+        ]
+      },
+      {
+        "id": "p-cat-4",
+        "category": "出发前最后检查",
+        "items": [
+          { "id": "p10", "text": "购买境外旅游意外险", "checked": false },
+          { "id": "p11", "text": "手机下载离线 Google Maps 目的地地图", "checked": false }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_EDITABLE = 'travel_itinerary_app_v2';
+      const ALL_WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+      function parseInitialConfig() {
+        const el = document.getElementById('initial-trip-config');
+        return JSON.parse(el.textContent);
+      }
+
+      const INITIAL_CONFIG = parseInitialConfig();
+      const IS_READ_ONLY = Boolean(INITIAL_CONFIG.readOnly);
+      const RO_CHECK_KEY = 'travel_itinerary_ro_checks_' + (INITIAL_CONFIG.id || 'default');
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function normalizeState(raw) {
+        const s = raw || {};
+        if (!s.driverPhrase) s.driverPhrase = '请带我去这里 / Please take me here';
+        s.days = Array.isArray(s.days) ? s.days : [];
+        s.days.forEach(d => {
+          d.carryList = Array.isArray(d.carryList) ? d.carryList : [];
+          d.items = Array.isArray(d.items) ? d.items : [];
+          d.backups = Array.isArray(d.backups) ? d.backups : [];
+          d.items.forEach(it => {
+            if (!Array.isArray(it.closedDays)) it.closedDays = [];
+          });
+          d.backups.forEach(b => {
+            if (!Array.isArray(b.closedDays)) b.closedDays = [];
+          });
+        });
+        s.packing = Array.isArray(s.packing) ? s.packing : [];
+        return s;
+      }
+
+      function loadState() {
+        if (IS_READ_ONLY) {
+          const base = normalizeState(deepClone(INITIAL_CONFIG));
+          try {
+            const saved = JSON.parse(localStorage.getItem(RO_CHECK_KEY) || 'null');
+            if (saved) {
+              base.days.forEach(d => {
+                d.carryList.forEach(c => {
+                  if (c.id in (saved.carry || {})) c.checked = saved.carry[c.id];
+                });
+                d.items.forEach(it => {
+                  if (it.id in (saved.done || {})) it.done = saved.done[it.id];
+                });
+              });
+              base.packing.forEach(cat => {
+                (cat.items || []).forEach(it => {
+                  if (it.id in (saved.packing || {})) it.checked = saved.packing[it.id];
+                });
+              });
+            }
+          } catch (_) {}
+          return base;
+        }
+
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_EDITABLE);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.days)) {
+              parsed.readOnly = false;
+              return normalizeState(parsed);
+            }
+          }
+        } catch (_) {}
+        return normalizeState(deepClone(INITIAL_CONFIG));
+      }
+
+      function getLocalTodayStr() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getCurrentHHMM() {
+        const now = new Date();
+        return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      }
+
+      let state = loadState();
+      const initialToday = getLocalTodayStr();
+      const matchedTodayDay = state.days.find(d => d.date === initialToday);
+
+      let ui = {
+        activeTab: 'daily', // 'daily' | 'overview' | 'packing'
+        activeDayId: matchedTodayDay ? matchedTodayDay.id : (state.days[0] ? state.days[0].id : ''),
+        editMode: false,
+        carryOpen: true,
+        hotelOpen: false,
+        planBOpen: false,
+        overviewFilter: 'all', // 'all' | 'pending' | 'transport' | 'hotel' | 'dining'
+        packingFilter: 'all'   // 'all' | 'todo'
+      };
+
+      function persist() {
+        try {
+          if (IS_READ_ONLY) {
+            const snap = { carry: {}, done: {}, packing: {} };
+            state.days.forEach(d => {
+              d.carryList.forEach(c => { snap.carry[c.id] = Boolean(c.checked); });
+              d.items.forEach(it => { snap.done[it.id] = Boolean(it.done); });
+            });
+            state.packing.forEach(cat => {
+              (cat.items || []).forEach(it => { snap.packing[it.id] = Boolean(it.checked); });
+            });
+            localStorage.setItem(RO_CHECK_KEY, JSON.stringify(snap));
+          } else {
+            localStorage.setItem(STORAGE_KEY_EDITABLE, JSON.stringify(state));
+          }
+        } catch (_) {}
+      }
+
+      function uid(prefix) {
+        return prefix + '-' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeUrl(url) {
+        const s = String(url || '').trim();
+        return /^https?:\/\//i.test(s) ? s : '';
+      }
+
+      function googleMapsPlaceUrl(query, customUrl) {
+        const valid = safeUrl(customUrl);
+        if (valid) return valid;
+        if (!query) return '';
+        return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+      }
+
+      function googleMapsDirUrl(destination, origin) {
+        if (!destination) return '';
+        let url = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination) + '&travelmode=transit';
+        if (origin) {
+          url += '&origin=' + encodeURIComponent(origin);
+        }
+        return url;
+      }
+
+      function shortDate(dateStr) {
+        if (!dateStr) return '--/--';
+        const parts = dateStr.split('-');
+        return parts.length === 3 ? parts[1] + '/' + parts[2] : dateStr;
+      }
+
+      function getWeekdayFromDate(dateStr) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return '';
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        const map = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        return map[dt.getDay()] || '';
+      }
+
+      function getDayWeekday(day) {
+        if (!day) return '';
+        return getWeekdayFromDate(day.date) || day.weekday || '';
+      }
+
+      function isClosedOnDay(item, day) {
+        if (!item || !Array.isArray(item.closedDays) || !item.closedDays.length) return false;
+        const wd = getDayWeekday(day);
+        return Boolean(wd && item.closedDays.includes(wd));
+      }
+
+      function statusBadgeClass(status) {
+        const s = String(status || '');
+        if (/已买|已购|已订|已预定|已预约|已值机|已入住|已完成/.test(s)) return 'badge-ok';
+        if (/未买|未购/.test(s)) return 'badge-danger';
+        if (/待定|待预定|待购|待确认/.test(s)) return 'badge-warn';
+        return 'badge-neutral';
+      }
+
+      function isPendingStatus(status) {
+        return /未买|未购|待定|待预定|待购|待确认/.test(String(status || ''));
+      }
+
+      function sortItems(items) {
+        return [...(items || [])].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+      }
+
+      function computeNextUp(day) {
+        if (!day || day.date !== getLocalTodayStr()) return null;
+        const sorted = sortItems(day.items);
+        if (!sorted.length) return null;
+        const nowHHMM = getCurrentHHMM();
+
+        // Check ongoing first
+        const ongoing = sorted.find(it => !it.done && it.time && it.endTime && it.time <= nowHHMM && nowHHMM <= it.endTime);
+        if (ongoing) return { item: ongoing, state: 'ongoing' };
+
+        // Next upcoming timed item
+        const upcoming = sorted.find(it => !it.done && it.time && it.time >= nowHHMM);
+        if (upcoming) return { item: upcoming, state: 'upcoming' };
+
+        // Fallback to any remaining uncompleted item today
+        const remaining = sorted.find(it => !it.done);
+        if (remaining) return { item: remaining, state: 'remaining' };
+
+        return { item: null, state: 'all-done' };
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const root = document.getElementById('toast-root');
+        root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2200);
+      }
+
+      function copyText(text, label) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(`已复制${label || ''}：${text.slice(0, 26)}${text.length > 26 ? '…' : ''}`)).catch(() => fallbackCopy(text, label));
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`已复制${label || ''}`);
+        } catch (_) {
+          showToast('复制失败，请长按文字复制');
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* SVG Icons */
+      const ICONS = {
+        share: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`,
+        calendar: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+        ticket: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>`,
+        bag: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+        bed: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>`,
+        backpack: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5"/><path d="M8 10h8"/></svg>`,
+        umbrella: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10.06 10.06 1 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/></svg>`,
+        chevron: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+        check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+        pin: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+        nav: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`,
+        showcard: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 10h12"/><path d="M6 14h8"/></svg>`,
+        copy: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+        clock: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+        alert: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+        edit: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+        plus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+        trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+        close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+        arrowRight: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`
+      };
+
+      function getActiveDay() {
+        let day = state.days.find(d => d.id === ui.activeDayId);
+        if (!day && state.days.length) {
+          day = state.days[0];
+          ui.activeDayId = day.id;
+        }
+        return day;
+      }
+
+      /* Render Functions */
+      function render() {
+        const root = document.getElementById('app-root');
+        const activeDay = getActiveDay();
+        const showDayStrip = ui.activeTab === 'daily';
+        const todayStr = getLocalTodayStr();
+
+        root.innerHTML = `
+          <header class="top-header">
+            <div class="header-main">
+              <div class="trip-identity">
+                <h1 class="trip-title">${esc(state.title || '未命名行程')}</h1>
+                <p class="trip-meta">${esc(state.subtitle || '')}</p>
+              </div>
+              <div class="header-actions">
+                ${IS_READ_ONLY
+                  ? `<span class="readonly-pill">只读行程</span>`
+                  : `
+                    <div class="mode-switch" role="group" aria-label="浏览与编辑切换">
+                      <button class="mode-btn ${!ui.editMode ? 'active' : ''}" data-action="set-mode" data-mode="view">浏览</button>
+                      <button class="mode-btn ${ui.editMode ? 'active is-edit' : ''}" data-action="set-mode" data-mode="edit">编辑</button>
+                    </div>
+                    <button class="icon-btn" data-action="open-share" title="分享与数据管理" aria-label="分享与数据管理">${ICONS.share}</button>
+                  `
+                }
+              </div>
+            </div>
+
+            ${ui.editMode && !IS_READ_ONLY ? `
+              <div class="edit-banner">
+                <span>编辑模式 · 改动自动保存在本机</span>
+                <button class="edit-banner-btn" data-action="edit-trip-meta">行程设置/司机用语</button>
+              </div>
+            ` : ''}
+
+            ${showDayStrip ? `
+              <nav class="day-strip" aria-label="按天切换行程">
+                ${state.days.map((d, idx) => {
+                  const isToday = d.date === todayStr;
+                  return `
+                    <button class="day-pill ${d.id === (activeDay && activeDay.id) ? 'active' : ''}" data-action="select-day" data-day-id="${esc(d.id)}">
+                      <span class="day-pill-num">Day ${idx + 1}${isToday ? `<span class="today-tag">今</span>` : ''}</span>
+                      <span class="day-pill-date">${esc(shortDate(d.date))}</span>
+                    </button>
+                  `;
+                }).join('')}
+                ${ui.editMode && !IS_READ_ONLY ? `
+                  <button class="day-pill-add" data-action="add-day">${ICONS.plus}加一天</button>
+                ` : ''}
+              </nav>
+            ` : ''}
+          </header>
+
+          <main class="main-content">
+            ${ui.activeTab === 'daily' ? renderDailyTab(activeDay) : ''}
+            ${ui.activeTab === 'overview' ? renderOverviewTab() : ''}
+            ${ui.activeTab === 'packing' ? renderPackingTab() : ''}
+          </main>
+
+          <nav class="bottom-nav" aria-label="主导航">
+            <button class="nav-btn ${ui.activeTab === 'daily' ? 'active' : ''}" data-action="switch-tab" data-tab="daily">
+              <span class="nav-icon-wrap">${ICONS.calendar}</span>
+              <span>每日行程</span>
+            </button>
+            <button class="nav-btn ${ui.activeTab === 'overview' ? 'active' : ''}" data-action="switch-tab" data-tab="overview">
+              <span class="nav-icon-wrap">${ICONS.ticket}</span>
+              <span>票务住宿</span>
+            </button>
+            <button class="nav-btn ${ui.activeTab === 'packing' ? 'active' : ''}" data-action="switch-tab" data-tab="packing">
+              <span class="nav-icon-wrap">${ICONS.bag}</span>
+              <span>行前清单</span>
+            </button>
+          </nav>
+        `;
+      }
+
+      function renderNextUpBanner(nextInfo) {
+        if (!nextInfo) return '';
+        if (nextInfo.state === 'all-done') {
+          return `
+            <div class="nextup-banner" style="background:#145235">
+              <div class="nextup-left">
+                <div class="nextup-kicker" style="color:#A8F0CB">今日行程状态</div>
+                <div class="nextup-title">今天的安排已全部打卡完成</div>
+              </div>
+            </div>
+          `;
+        }
+        const it = nextInfo.item;
+        const label = nextInfo.state === 'ongoing' ? '进行中' : '下一站';
+        const navTarget = it.type === 'transport' ? (it.toLocation || it.toLabel || it.fromLocation) : it.location;
+        const navOrigin = it.type === 'transport' ? (it.fromLocation || it.fromLabel) : '';
+        const dirUrl = navTarget ? googleMapsDirUrl(navTarget, navOrigin) : '';
+        const subtitle = it.type === 'transport'
+          ? `${it.fromLabel || it.fromLocation || ''} → ${it.toLabel || it.toLocation || ''}`
+          : (it.location || it.note || '');
+
+        return `
+          <div class="nextup-banner">
+            <div class="nextup-left" data-action="scroll-to-item" data-item-id="${esc(it.id)}">
+              <div class="nextup-kicker">
+                <span>${label}</span>
+                <span>·</span>
+                <span>${esc(it.time || '--:--')}${it.endTime ? ' – ' + esc(it.endTime) : ''}</span>
+              </div>
+              <div class="nextup-title">${esc(it.title)}</div>
+              ${subtitle ? `<div class="nextup-sub">${esc(subtitle)}</div>` : ''}
+            </div>
+            ${dirUrl ? `
+              <a class="nextup-nav-btn" href="${esc(dirUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.nav}导航</a>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderDailyTab(day) {
+        if (!day) {
+          return `<div class="empty-state">还没有安排天数，请切换到「编辑」模式添加第一天行程。</div>`;
+        }
+        const dayIndex = state.days.findIndex(d => d.id === day.id);
+        const dayWd = getDayWeekday(day);
+        const isToday = day.date === getLocalTodayStr();
+        const nextInfo = computeNextUp(day);
+        const nextItemId = nextInfo && nextInfo.item ? nextInfo.item.id : null;
+
+        const carryList = day.carryList || [];
+        const carryDone = carryList.filter(i => i.checked).length;
+        const hotel = day.hotel || { none: true, name: '未设置住宿', status: '待定' };
+        const items = sortItems(day.items);
+        const backups = day.backups || [];
+
+        return `
+          <div class="day-headline">
+            <div>
+              <h2>Day ${dayIndex + 1} · ${esc(day.title || '今日行程')}</h2>
+              <div class="day-headline-sub">
+                <span>${esc(day.date || '')} ${esc(dayWd)}</span>
+                ${isToday ? `<span class="badge badge-next" style="padding:1px 7px;font-size:10.5px">今天</span>` : ''}
+              </div>
+            </div>
+            ${ui.editMode && !IS_READ_ONLY ? `
+              <button class="map-btn ghost" data-action="edit-day" data-day-id="${esc(day.id)}">${ICONS.edit}编辑当日</button>
+            ` : ''}
+          </div>
+
+          ${renderNextUpBanner(nextInfo)}
+
+          <!-- Daily Carry Checklist -->
+          <section class="card">
+            <button class="accordion-header" data-action="toggle-carry" aria-expanded="${ui.carryOpen}">
+              <div class="accordion-left">
+                <div class="section-icon carry">${ICONS.backpack}</div>
+                <div class="accordion-titles">
+                  <div class="accordion-title-row">
+                    <span class="accordion-title">今日出门必带</span>
+                    <span class="badge ${carryList.length && carryDone === carryList.length ? 'badge-ok' : 'badge-neutral'}">${carryDone}/${carryList.length}</span>
+                  </div>
+                  <div class="accordion-subtitle">
+                    ${carryList.length ? esc(carryList.filter(c => !c.checked).slice(0, 2).map(c => c.text).join(' · ') || '全部已确认带齐') : '点击编辑添加今日必带物品'}
+                  </div>
+                </div>
+              </div>
+              <span class="chevron ${ui.carryOpen ? 'open' : ''}">${ICONS.chevron}</span>
+            </button>
+            ${ui.carryOpen ? `
+              <div class="accordion-body">
+                <div class="checklist">
+                  ${carryList.length ? carryList.map(item => `
+                    <div class="check-row ${item.checked ? 'checked' : ''}">
+                      <button class="check-box" data-action="toggle-carry-item" data-day-id="${esc(day.id)}" data-item-id="${esc(item.id)}" aria-label="勾选">${item.checked ? ICONS.check : ''}</button>
+                      <span class="check-label" data-action="toggle-carry-item" data-day-id="${esc(day.id)}" data-item-id="${esc(item.id)}">${esc(item.text)}</span>
+                      ${ui.editMode && !IS_READ_ONLY ? `
+                        <button class="icon-btn" style="width:28px;height:28px" data-action="del-carry-item" data-day-id="${esc(day.id)}" data-item-id="${esc(item.id)}" aria-label="删除">${ICONS.trash}</button>
+                      ` : ''}
+                    </div>
+                  `).join('') : `<div style="padding:10px 4px;font-size:12.5px;color:var(--ink-muted)">暂无出门必带物品</div>`}
+                </div>
+                ${ui.editMode && !IS_READ_ONLY ? `
+                  <form class="inline-add-row" data-form="add-carry" data-day-id="${esc(day.id)}">
+                    <input class="inline-input" name="text" placeholder="添加今日出门要带的东西（如：门票、护照）" required />
+                    <button class="btn-small" type="submit">添加</button>
+                  </form>
+                ` : ''}
+              </div>
+            ` : ''}
+          </section>
+
+          <!-- Daily Hotel -->
+          <section class="card">
+            <button class="accordion-header" data-action="toggle-hotel" aria-expanded="${ui.hotelOpen}">
+              <div class="accordion-left">
+                <div class="section-icon hotel">${ICONS.bed}</div>
+                <div class="accordion-titles">
+                  <div class="accordion-title-row">
+                    <span class="accordion-title">${hotel.none ? '今日无住宿' : '当晚酒店'}</span>
+                    <span class="badge ${statusBadgeClass(hotel.status)}">${esc(hotel.status || '待定')}</span>
+                  </div>
+                  <div class="accordion-subtitle">${esc(hotel.name || '未填写酒店名称')}</div>
+                </div>
+              </div>
+              <span class="chevron ${ui.hotelOpen ? 'open' : ''}">${ICONS.chevron}</span>
+            </button>
+            ${ui.hotelOpen ? `
+              <div class="accordion-body">
+                <div class="info-grid">
+                  ${(hotel.checkIn || hotel.checkOut) ? `
+                    <div class="info-line">
+                      ${ICONS.clock}
+                      <span>入住 ${esc(hotel.checkIn || '—')} · 退房 ${esc(hotel.checkOut || '—')}</span>
+                    </div>
+                  ` : ''}
+                  ${hotel.location ? `
+                    <div class="info-line">
+                      ${ICONS.pin}
+                      <span>${esc(hotel.location)}</span>
+                    </div>
+                  ` : ''}
+                  ${hotel.code ? `
+                    <div class="info-line">
+                      <span style="color:var(--ink-muted)">订单号</span>
+                      <button class="copy-chip" data-action="copy-text" data-text="${esc(hotel.code)}" data-label="酒店订单号">
+                        ${esc(hotel.code)} ${ICONS.copy}
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+                ${hotel.note ? `<div class="note-box">${esc(hotel.note)}</div>` : ''}
+                <div class="action-row">
+                  ${(hotel.location || hotel.mapUrl) ? `
+                    <a class="map-btn primary" href="${esc(googleMapsPlaceUrl(hotel.location, hotel.mapUrl))}" target="_blank" rel="noopener noreferrer">${ICONS.pin}Google 地图</a>
+                    ${hotel.location ? `<a class="map-btn nav" href="${esc(googleMapsDirUrl(hotel.location))}" target="_blank" rel="noopener noreferrer">${ICONS.nav}路线导航</a>` : ''}
+                  ` : ''}
+                  ${(hotel.localAddress || hotel.location || hotel.name) ? `
+                    <button class="map-btn showcard" data-action="show-hotel-card" data-day-id="${esc(day.id)}">${ICONS.showcard}大字卡</button>
+                  ` : ''}
+                  ${ui.editMode && !IS_READ_ONLY ? `
+                    <button class="map-btn ghost" data-action="edit-hotel" data-day-id="${esc(day.id)}">${ICONS.edit}编辑酒店</button>
+                  ` : ''}
+                </div>
+              </div>
+            ` : ''}
+          </section>
+
+          <!-- Timeline -->
+          <div class="section-head">
+            <h3>当日时间轴（${items.length} 项）</h3>
+          </div>
+
+          <div class="timeline-list">
+            ${items.length ? items.map(item => renderTimelineCard(day, item, false, '', item.id === nextItemId)).join('') : `
+              <div class="empty-state">这一天还没有安排行程、交通或饭店。${ui.editMode ? '点击下方按钮添加。' : ''}</div>
+            `}
+          </div>
+
+          ${ui.editMode && !IS_READ_ONLY ? `
+            <div class="add-item-bar">
+              <button class="add-type-btn" data-action="add-item" data-day-id="${esc(day.id)}" data-type="transport">${ICONS.plus}机票/车票</button>
+              <button class="add-type-btn" data-action="add-item" data-day-id="${esc(day.id)}" data-type="dining">${ICONS.plus}饭店美食</button>
+              <button class="add-type-btn" data-action="add-item" data-day-id="${esc(day.id)}" data-type="activity">${ICONS.plus}行程景点</button>
+            </div>
+          ` : ''}
+
+          <!-- Plan B Backup Pool -->
+          <section class="card">
+            <button class="accordion-header" data-action="toggle-planb" aria-expanded="${ui.planBOpen}">
+              <div class="accordion-left">
+                <div class="section-icon planb">${ICONS.umbrella}</div>
+                <div class="accordion-titles">
+                  <div class="accordion-title-row">
+                    <span class="accordion-title">Plan B 备选池</span>
+                    <span class="badge badge-planb">${backups.length} 个备选</span>
+                  </div>
+                  <div class="accordion-subtitle">
+                    ${backups.length ? esc(backups.map(b => b.title).join(' · ')) : '备选饭店、雨天方案或顺路逛的店'}
+                  </div>
+                </div>
+              </div>
+              <span class="chevron ${ui.planBOpen ? 'open' : ''}">${ICONS.chevron}</span>
+            </button>
+            ${ui.planBOpen ? `
+              <div class="accordion-body">
+                <div class="planb-list">
+                  ${backups.length ? backups.map(b => renderPlanBCard(day, b)).join('') : `
+                    <div style="padding:6px 2px;font-size:12.5px;color:var(--ink-muted)">还没有添加当日备选方案。</div>
+                  `}
+                </div>
+                ${ui.editMode && !IS_READ_ONLY ? `
+                  <div class="action-row" style="margin-top:12px">
+                    <button class="map-btn ghost" style="width:100%;height:38px" data-action="add-backup" data-day-id="${esc(day.id)}">${ICONS.plus}添加 Plan B 备选</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </section>
+        `;
+      }
+
+      function renderHoursLine(item, day) {
+        const hasHours = Boolean(item.hours);
+        const hasClosed = Array.isArray(item.closedDays) && item.closedDays.length > 0;
+        if (!hasHours && !hasClosed) return '';
+        const closedConflict = isClosedOnDay(item, day);
+        const closedText = hasClosed ? `公休：${item.closedDays.join('/')}` : '';
+        return `
+          <div class="tl-meta-row">
+            ${ICONS.clock}
+            <span>${esc([item.hours, closedText].filter(Boolean).join(' · '))}</span>
+          </div>
+          ${closedConflict ? `
+            <div class="closed-alert">
+              ${ICONS.alert}
+              <span>今日（${esc(getDayWeekday(day))}）撞上公休日，出行前请确认是否营业！</span>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      function renderTimelineCard(day, item, showDayTag, dayLabel, isNextUp) {
+        const typeMeta = {
+          transport: { label: item.mode || '交通', cls: 'badge-transport' },
+          dining:    { label: '饭店', cls: 'badge-dining' },
+          activity:  { label: '行程', cls: 'badge-activity' }
+        }[item.type] || { label: '行程', cls: 'badge-activity' };
+
+        const closedConflict = isClosedOnDay(item, day);
+        const timeDisplay = item.endTime ? `${item.time || '--:--'} → ${item.endTime}` : (item.time || '--:--');
+        const mapButtons = renderItemMapButtons(day.id, item);
+
+        return `
+          <article id="card-${esc(item.id)}" class="timeline-card ${item.done ? 'is-done' : ''} ${isNextUp && !item.done ? 'is-next' : ''}">
+            <div class="tl-top">
+              <div class="tl-time-group">
+                ${showDayTag ? `<span class="badge badge-neutral">${esc(dayLabel)}</span>` : ''}
+                ${isNextUp && !item.done ? `<span class="badge badge-next">下一站</span>` : ''}
+                <span class="tl-time">${esc(timeDisplay)}</span>
+                <span class="badge ${typeMeta.cls}">${esc(typeMeta.label)}</span>
+                ${item.status ? `<span class="badge ${statusBadgeClass(item.status)}">${esc(item.status)}</span>` : ''}
+                ${closedConflict ? `<span class="badge badge-danger">⚠ 今日公休</span>` : ''}
+              </div>
+              ${!showDayTag ? `
+                <button class="tl-done-btn" data-action="toggle-item-done" data-day-id="${esc(day.id)}" data-item-id="${esc(item.id)}" title="标记已完成" aria-label="标记已完成">${ICONS.check}</button>
+              ` : `
+                <button class="map-btn ghost" style="height:28px;padding:0 10px;font-size:11.5px" data-action="jump-day" data-day-id="${esc(day.id)}">查看当日</button>
+              `}
+            </div>
+
+            <h4 class="tl-title">${esc(item.title)}</h4>
+
+            ${item.type === 'transport' && (item.fromLabel || item.toLabel || item.fromLocation || item.toLocation) ? `
+              <div class="tl-route">
+                <span>${esc(item.fromLabel || item.fromLocation || '出发地')}</span>
+                ${ICONS.arrowRight}
+                <span>${esc(item.toLabel || item.toLocation || '目的地')}</span>
+              </div>
+            ` : ''}
+
+            ${item.type !== 'transport' && item.location ? `
+              <div class="tl-meta-row">
+                ${ICONS.pin}
+                <span>${esc(item.location)}</span>
+              </div>
+            ` : ''}
+
+            ${item.type !== 'transport' ? renderHoursLine(item, day) : ''}
+
+            ${(item.code || item.seat || item.party) ? `
+              <div class="tl-meta-row">
+                ${item.code ? `
+                  <button class="copy-chip" data-action="copy-text" data-text="${esc(item.code)}" data-label="确认号">
+                    确认号 ${esc(item.code)} ${ICONS.copy}
+                  </button>
+                ` : ''}
+                ${item.seat ? `<span>座位：${esc(item.seat)}</span>` : ''}
+                ${item.party ? `<span>${esc(item.party)}</span>` : ''}
+              </div>
+            ` : ''}
+
+            ${item.note ? `<div class="note-box">${esc(item.note)}</div>` : ''}
+
+            <div class="action-row">
+              ${mapButtons}
+              ${ui.editMode && !IS_READ_ONLY && !showDayTag ? `
+                <button class="map-btn ghost" data-action="edit-item" data-day-id="${esc(day.id)}" data-item-id="${esc(item.id)}">${ICONS.edit}编辑</button>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }
+
+      function renderPlanBCard(day, b) {
+        const closedConflict = isClosedOnDay(b, day);
+        const placeUrl = googleMapsPlaceUrl(b.location, b.mapUrl);
+        const dirUrl = b.location ? googleMapsDirUrl(b.location) : '';
+
+        return `
+          <div class="planb-item">
+            <div class="tl-top" style="margin-bottom:6px">
+              <div class="tl-time-group">
+                <span class="badge ${b.type === 'dining' ? 'badge-dining' : 'badge-planb'}">${esc(b.tag || (b.type === 'dining' ? '备选饭店' : '备选景点'))}</span>
+                ${closedConflict ? `<span class="badge badge-danger">⚠ 今日公休</span>` : ''}
+              </div>
+              ${!IS_READ_ONLY ? `
+                <button class="map-btn promote" style="height:28px;padding:0 10px;font-size:11.5px" data-action="promote-backup" data-day-id="${esc(day.id)}" data-backup-id="${esc(b.id)}">${ICONS.plus}加入时间轴</button>
+              ` : ''}
+            </div>
+            <div style="font-size:14.5px;font-weight:700;color:var(--ink)">${esc(b.title)}</div>
+            ${b.location ? `<div class="tl-meta-row">${ICONS.pin}<span>${esc(b.location)}</span></div>` : ''}
+            ${renderHoursLine(b, day)}
+            ${b.note ? `<div class="note-box" style="background:#FFFFFF">${esc(b.note)}</div>` : ''}
+            <div class="action-row" style="margin-top:9px">
+              ${placeUrl ? `<a class="map-btn primary" href="${esc(placeUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.pin}地图</a>` : ''}
+              ${dirUrl ? `<a class="map-btn nav" href="${esc(dirUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.nav}导航</a>` : ''}
+              ${(b.localAddress || b.location || b.title) ? `
+                <button class="map-btn showcard" data-action="show-backup-card" data-day-id="${esc(day.id)}" data-backup-id="${esc(b.id)}">${ICONS.showcard}大字卡</button>
+              ` : ''}
+              ${ui.editMode && !IS_READ_ONLY ? `
+                <button class="map-btn ghost" data-action="edit-backup" data-day-id="${esc(day.id)}" data-backup-id="${esc(b.id)}">${ICONS.edit}编辑</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderItemMapButtons(dayId, item) {
+        let html = '';
+        if (item.type === 'transport') {
+          const fromQ = item.fromLocation || item.fromLabel;
+          const toQ = item.toLocation || item.toLabel;
+          if (fromQ) {
+            html += `<a class="map-btn primary" href="${esc(googleMapsPlaceUrl(fromQ, ''))}" target="_blank" rel="noopener noreferrer">${ICONS.pin}出发站</a>`;
+          }
+          if (toQ) {
+            html += `<a class="map-btn primary" href="${esc(googleMapsPlaceUrl(toQ, item.mapUrl))}" target="_blank" rel="noopener noreferrer">${ICONS.pin}到达站</a>`;
+            html += `<a class="map-btn nav" href="${esc(googleMapsDirUrl(toQ, fromQ))}" target="_blank" rel="noopener noreferrer">${ICONS.nav}查路线</a>`;
+          }
+          if (item.localAddress || toQ || fromQ) {
+            html += `<button class="map-btn showcard" data-action="show-item-card" data-day-id="${esc(dayId)}" data-item-id="${esc(item.id)}">${ICONS.showcard}大字卡</button>`;
+          }
+          return html;
+        }
+
+        if (item.location || item.mapUrl) {
+          const placeUrl = googleMapsPlaceUrl(item.location, item.mapUrl);
+          const dirUrl = item.location ? googleMapsDirUrl(item.location) : '';
+          html += `<a class="map-btn primary" href="${esc(placeUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.pin}地图</a>`;
+          if (dirUrl) {
+            html += `<a class="map-btn nav" href="${esc(dirUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.nav}导航</a>`;
+          }
+        }
+        if (item.localAddress || item.location || item.title) {
+          html += `<button class="map-btn showcard" data-action="show-item-card" data-day-id="${esc(dayId)}" data-item-id="${esc(item.id)}">${ICONS.showcard}大字卡</button>`;
+        }
+        return html;
+      }
+
+      function renderOverviewTab() {
+        const transports = [];
+        const hotels = [];
+        const dinings = [];
+        const closedConflicts = [];
+
+        state.days.forEach((d, idx) => {
+          const dayLabel = `Day ${idx + 1} · ${shortDate(d.date)}`;
+          sortItems(d.items).forEach(it => {
+            if (it.type === 'transport') transports.push({ day: d, dayLabel, item: it });
+            if (it.type === 'dining') dinings.push({ day: d, dayLabel, item: it });
+            if (isClosedOnDay(it, d)) closedConflicts.push({ day: d, dayLabel, item: it });
+          });
+          if (d.hotel && !d.hotel.none) {
+            hotels.push({ day: d, dayLabel, hotel: d.hotel });
+          }
+        });
+
+        const pendingTransports = transports.filter(x => isPendingStatus(x.item.status)).length;
+        const pendingDinings = dinings.filter(x => isPendingStatus(x.item.status) || isClosedOnDay(x.item, x.day)).length;
+        const pendingHotels = hotels.filter(x => isPendingStatus(x.hotel.status)).length;
+        const extraClosedActivities = closedConflicts.filter(x => x.item.type !== 'dining').length;
+        const totalPending = pendingTransports + pendingDinings + pendingHotels + extraClosedActivities;
+
+        const filter = ui.overviewFilter;
+        const fTransports = transports.filter(x => filter === 'all' || filter === 'transport' || (filter === 'pending' && isPendingStatus(x.item.status)));
+        const fHotels = hotels.filter(x => filter === 'all' || filter === 'hotel' || (filter === 'pending' && isPendingStatus(x.hotel.status)));
+        const fDinings = dinings.filter(x => filter === 'all' || filter === 'dining' || (filter === 'pending' && (isPendingStatus(x.item.status) || isClosedOnDay(x.item, x.day))));
+        const fClosedOnly = filter === 'pending' ? closedConflicts.filter(x => x.item.type !== 'dining') : [];
+
+        const showEmpty = !fTransports.length && !fHotels.length && !fDinings.length && !fClosedOnly.length;
+
+        return `
+          <div class="summary-strip">
+            <div class="summary-tile">
+              <div class="summary-num ${totalPending ? 'warn' : ''}">${totalPending}</div>
+              <div class="summary-label">待买 / 待订 / 冲突</div>
+            </div>
+            <div class="summary-tile">
+              <div class="summary-num">${transports.length}</div>
+              <div class="summary-label">机票与车票</div>
+            </div>
+            <div class="summary-tile">
+              <div class="summary-num">${dinings.length + hotels.length}</div>
+              <div class="summary-label">饭店与住宿</div>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <button class="filter-chip ${filter === 'all' ? 'active' : ''}" data-action="overview-filter" data-filter="all">全部汇总</button>
+            <button class="filter-chip ${filter === 'pending' ? 'active' : ''}" data-action="overview-filter" data-filter="pending">仅看待处理 (${totalPending})</button>
+            <button class="filter-chip ${filter === 'transport' ? 'active' : ''}" data-action="overview-filter" data-filter="transport">机票车票</button>
+            <button class="filter-chip ${filter === 'hotel' ? 'active' : ''}" data-action="overview-filter" data-filter="hotel">每日酒店</button>
+            <button class="filter-chip ${filter === 'dining' ? 'active' : ''}" data-action="overview-filter" data-filter="dining">饭店预定</button>
+          </div>
+
+          ${showEmpty ? `<div class="empty-state">当前筛选下没有需要处理的记录</div>` : ''}
+
+          ${fClosedOnly.length ? `
+            <div class="overview-group-title"><span style="color:var(--status-danger-ink)">公休日冲突提醒（${fClosedOnly.length}）</span></div>
+            <div class="timeline-list">
+              ${fClosedOnly.map(x => renderTimelineCard(x.day, x.item, true, x.dayLabel, false)).join('')}
+            </div>
+          ` : ''}
+
+          ${fTransports.length ? `
+            <div class="overview-group-title"><span>机票与车票（${fTransports.length}）</span></div>
+            <div class="timeline-list">
+              ${fTransports.map(x => renderTimelineCard(x.day, x.item, true, x.dayLabel, false)).join('')}
+            </div>
+          ` : ''}
+
+          ${fHotels.length ? `
+            <div class="overview-group-title"><span>每日酒店住宿（${fHotels.length} 晚）</span></div>
+            <div class="timeline-list">
+              ${fHotels.map(x => `
+                <article class="timeline-card">
+                  <div class="tl-top">
+                    <div class="tl-time-group">
+                      <span class="badge badge-neutral">${esc(x.dayLabel)}</span>
+                      <span class="badge badge-hotel">酒店</span>
+                      <span class="badge ${statusBadgeClass(x.hotel.status)}">${esc(x.hotel.status || '待定')}</span>
+                    </div>
+                    <button class="map-btn ghost" style="height:28px;padding:0 10px;font-size:11.5px" data-action="jump-day" data-day-id="${esc(x.day.id)}">查看当日</button>
+                  </div>
+                  <h4 class="tl-title">${esc(x.hotel.name)}</h4>
+                  <div class="tl-meta-row">
+                    <span>入住 ${esc(x.hotel.checkIn || '—')} · 退房 ${esc(x.hotel.checkOut || '—')}</span>
+                    ${x.hotel.code ? `<button class="copy-chip" data-action="copy-text" data-text="${esc(x.hotel.code)}" data-label="酒店订单号">${esc(x.hotel.code)} ${ICONS.copy}</button>` : ''}
+                  </div>
+                  ${x.hotel.location ? `<div class="tl-meta-row">${ICONS.pin}<span>${esc(x.hotel.location)}</span></div>` : ''}
+                  <div class="action-row">
+                    ${(x.hotel.location || x.hotel.mapUrl) ? `
+                      <a class="map-btn primary" href="${esc(googleMapsPlaceUrl(x.hotel.location, x.hotel.mapUrl))}" target="_blank" rel="noopener noreferrer">${ICONS.pin}地图</a>
+                      ${x.hotel.location ? `<a class="map-btn nav" href="${esc(googleMapsDirUrl(x.hotel.location))}" target="_blank" rel="noopener noreferrer">${ICONS.nav}导航</a>` : ''}
+                    ` : ''}
+                    <button class="map-btn showcard" data-action="show-hotel-card" data-day-id="${esc(x.day.id)}">${ICONS.showcard}大字卡</button>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${fDinings.length ? `
+            <div class="overview-group-title"><span>饭店与餐厅预定（${fDinings.length}）</span></div>
+            <div class="timeline-list">
+              ${fDinings.map(x => renderTimelineCard(x.day, x.item, true, x.dayLabel, false)).join('')}
+            </div>
+          ` : ''}
+        `;
+      }
+
+      function renderPackingTab() {
+        const categories = state.packing || [];
+        let total = 0;
+        let checked = 0;
+        categories.forEach(c => {
+          (c.items || []).forEach(it => {
+            total++;
+            if (it.checked) checked++;
+          });
+        });
+        const pct = total ? Math.round((checked / total) * 100) : 0;
+
+        return `
+          <div class="progress-card">
+            <div class="progress-top">
+              <div>
+                <div style="font-size:15px;font-weight:700">行前总行李与待办</div>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:2px">出发前逐项勾选，本机自动记住进度</div>
+              </div>
+              <div style="font-size:18px;font-weight:800;font-variant-numeric:tabular-nums">${checked}/${total}</div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <button class="filter-chip ${ui.packingFilter === 'all' ? 'active' : ''}" data-action="packing-filter" data-filter="all">全部 (${total})</button>
+            <button class="filter-chip ${ui.packingFilter === 'todo' ? 'active' : ''}" data-action="packing-filter" data-filter="todo">未完成 (${total - checked})</button>
+          </div>
+
+          ${categories.map(cat => {
+            const visibleItems = (cat.items || []).filter(it => ui.packingFilter === 'all' || !it.checked);
+            const catDone = (cat.items || []).filter(it => it.checked).length;
+            if (ui.packingFilter === 'todo' && !visibleItems.length && !ui.editMode) return '';
+            return `
+              <section class="card" style="padding:13px 14px">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:14px;font-weight:700">${esc(cat.category)}</span>
+                  <span class="badge ${cat.items.length && catDone === cat.items.length ? 'badge-ok' : 'badge-neutral'}">${catDone}/${cat.items.length}</span>
+                </div>
+                <div class="checklist">
+                  ${visibleItems.map(it => `
+                    <div class="check-row ${it.checked ? 'checked' : ''}">
+                      <button class="check-box" data-action="toggle-pack-item" data-cat-id="${esc(cat.id)}" data-item-id="${esc(it.id)}" aria-label="勾选">${it.checked ? ICONS.check : ''}</button>
+                      <span class="check-label" data-action="toggle-pack-item" data-cat-id="${esc(cat.id)}" data-item-id="${esc(it.id)}">${esc(it.text)}</span>
+                      ${ui.editMode && !IS_READ_ONLY ? `
+                        <button class="icon-btn" style="width:28px;height:28px" data-action="del-pack-item" data-cat-id="${esc(cat.id)}" data-item-id="${esc(it.id)}" aria-label="删除">${ICONS.trash}</button>
+                      ` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+                ${ui.editMode && !IS_READ_ONLY ? `
+                  <form class="inline-add-row" data-form="add-pack-item" data-cat-id="${esc(cat.id)}">
+                    <input class="inline-input" name="text" placeholder="向「${esc(cat.category)}」添加一项…" required />
+                    <button class="btn-small" type="submit">添加</button>
+                  </form>
+                ` : ''}
+              </section>
+            `;
+          }).join('')}
+
+          ${ui.editMode && !IS_READ_ONLY ? `
+            <form class="card" style="padding:13px 14px" data-form="add-pack-cat">
+              <div class="field-label" style="margin-bottom:8px">新增物品分类</div>
+              <div class="inline-add-row" style="margin-top:0">
+                <input class="inline-input" name="category" placeholder="如：相机摄影、儿童用品、伴手礼" required />
+                <button class="btn-small" type="submit">新建分类</button>
+              </div>
+            </form>
+          ` : ''}
+        `;
+      }
+
+      /* Fullscreen Show Card (Give to Driver / Staff) */
+      function openShowCard(options) {
+        // options: { entries: [{ label, mainText, cnSub, mapQuery, mapUrl }], initialIndex }
+        const entries = options.entries || [];
+        if (!entries.length) return;
+        let activeIdx = options.initialIndex || 0;
+
+        function renderShowCard() {
+          const cur = entries[activeIdx] || entries[0];
+          const placeUrl = googleMapsPlaceUrl(cur.mapQuery, cur.mapUrl);
+          const root = document.getElementById('modal-root');
+          root.innerHTML = `
+            <div class="showcard-overlay" role="dialog" aria-modal="true">
+              <div class="showcard-top">
+                <div>
+                  <div class="showcard-phrase">${esc(state.driverPhrase || '请带我去这里 / Please take me here')}</div>
+                </div>
+                <button class="icon-btn" data-action="close-modal" aria-label="关闭">${ICONS.close}</button>
+              </div>
+
+              <div class="showcard-center">
+                ${entries.length > 1 ? `
+                  <div class="showcard-tabs">
+                    ${entries.map((en, i) => `
+                      <button class="filter-chip ${i === activeIdx ? 'active' : ''}" id="sc-tab-${i}">${esc(en.label)}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+                <div class="showcard-main-text">${esc(cur.mainText).replace(/\n/g, '<br>')}</div>
+                ${cur.cnSub ? `<div class="showcard-cn-box">${esc(cur.cnSub)}</div>` : ''}
+              </div>
+
+              <div class="showcard-foot">
+                <button class="btn-secondary" id="sc-copy-btn" style="flex:1">${ICONS.copy}复制地址</button>
+                ${placeUrl ? `<a class="btn-primary" href="${esc(placeUrl)}" target="_blank" rel="noopener noreferrer" style="background:#1A73E8">${ICONS.pin}Google 地图</a>` : ''}
+                <button class="btn-secondary" data-action="close-modal">关闭</button>
+              </div>
+            </div>
+          `;
+
+          entries.forEach((_, i) => {
+            const btn = document.getElementById(`sc-tab-${i}`);
+            if (btn) btn.onclick = function () { activeIdx = i; renderShowCard(); };
+          });
+          const copyBtn = document.getElementById('sc-copy-btn');
+          if (copyBtn) {
+            copyBtn.onclick = function () { copyText(cur.mainText, '地址'); };
+          }
+        }
+
+        renderShowCard();
+      }
+
+      /* Modals */
+      function closeModal() {
+        document.getElementById('modal-root').innerHTML = '';
+      }
+
+      function openModal(title, bodyHtml, footHtml) {
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `
+          <div class="modal-backdrop" data-action="backdrop-close">
+            <div class="modal-sheet" role="dialog" aria-modal="true">
+              <div class="modal-head">
+                <h3>${esc(title)}</h3>
+                <button class="icon-btn" data-action="close-modal" aria-label="关闭">${ICONS.close}</button>
+              </div>
+              <div class="modal-body">${bodyHtml}</div>
+              ${footHtml ? `<div class="modal-foot">${footHtml}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderClosedDaysPicker(selectedDays) {
+        const set = new Set(selectedDays || []);
+        return `
+          <div class="field-group">
+            <label class="field-label">公休日（如与当天星期冲突，卡片会自动红色预警）</label>
+            <div class="weekday-picker">
+              ${ALL_WEEKDAYS.map(wd => `
+                <label class="weekday-chip">
+                  <input type="checkbox" name="closedDays" value="${wd}" ${set.has(wd) ? 'checked' : ''} />
+                  <span>${wd}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function openTripMetaModal() {
+        openModal(
+          '行程设置与大字卡提示语',
+          `
+            <form id="trip-meta-form" class="field-group" style="gap:12px">
+              <div class="field-group">
+                <label class="field-label">行程名称</label>
+                <input class="field-input" name="title" value="${esc(state.title)}" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label">副标题 / 日期说明</label>
+                <input class="field-input" name="subtitle" value="${esc(state.subtitle)}" placeholder="例如：2026/10/01 – 10/03 · 两人自由行" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">「递给司机看」大字卡顶部礼貌用语</label>
+                <input class="field-input" name="driverPhrase" value="${esc(state.driverPhrase || '')}" placeholder="如：ここへお願いします / Please take me here" />
+              </div>
+            </form>
+          `,
+          `
+            <button class="btn-secondary" data-action="close-modal">取消</button>
+            <button class="btn-primary" type="submit" form="trip-meta-form">保存</button>
+          `
+        );
+        document.getElementById('trip-meta-form').onsubmit = function (e) {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.title = fd.get('title').trim() || '旅行行程清单';
+          state.subtitle = fd.get('subtitle').trim();
+          state.driverPhrase = fd.get('driverPhrase').trim() || '请带我去这里 / Please take me here';
+          persist();
+          closeModal();
+          render();
+          showToast('已更新行程设置');
+        };
+      }
+
+      function openDayModal(day) {
+        const canDelete = state.days.length > 1;
+        openModal(
+          '编辑当天日期与主题',
+          `
+            <form id="day-edit-form" class="field-group" style="gap:12px">
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">日期</label>
+                  <input class="field-input" type="date" name="date" value="${esc(day.date)}" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">星期（留空自动算）</label>
+                  <input class="field-input" name="weekday" value="${esc(day.weekday || '')}" placeholder="如：周四" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">当日主题 / 城市</label>
+                <input class="field-input" name="title" value="${esc(day.title)}" placeholder="如：浅草寺 · 银座 · 涩谷" required />
+              </div>
+            </form>
+          `,
+          `
+            ${canDelete ? `<button class="btn-danger" id="btn-delete-day">${ICONS.trash}删除</button>` : ''}
+            <button class="btn-secondary" data-action="close-modal">取消</button>
+            <button class="btn-primary" type="submit" form="day-edit-form">保存</button>
+          `
+        );
+        document.getElementById('day-edit-form').onsubmit = function (e) {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          day.date = fd.get('date');
+          day.weekday = fd.get('weekday').trim() || getWeekdayFromDate(day.date);
+          day.title = fd.get('title').trim();
+          persist();
+          closeModal();
+          render();
+          showToast('已更新当天信息');
+        };
+        const delBtn = document.getElementById('btn-delete-day');
+        if (delBtn) {
+          delBtn.onclick = function () {
+            if (!confirm('确定删除这一天及当天所有行程吗？')) return;
+            state.days = state.days.filter(d => d.id !== day.id);
+            ui.activeDayId = state.days[0] ? state.days[0].id : '';
+            persist();
+            closeModal();
+            render();
+            showToast('已删除该天');
+          };
+        }
+      }
+
+      function openHotelModal(day) {
+        const h = day.hotel || { none: false, name: '', status: '待定', checkIn: '15:00', checkOut: '11:00', code: '', location: '', localAddress: '', mapUrl: '', note: '' };
+        openModal(
+          '编辑当晚酒店',
+          `
+            <form id="hotel-edit-form" class="field-group" style="gap:12px">
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600">
+                <input type="checkbox" name="none" ${h.none ? 'checked' : ''} /> 今日返程 / 无需当晚住宿
+              </label>
+              <div class="field-group">
+                <label class="field-label">酒店名称</label>
+                <input class="field-input" name="name" value="${esc(h.name)}" placeholder="如：格拉斯丽新宿酒店" required />
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">预定状态</label>
+                  <select class="field-select" name="status">
+                    ${['已订', '待定', '已入住', '无需预定'].map(st => `<option value="${st}" ${h.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">订单号 / 确认号</label>
+                  <input class="field-input" name="code" value="${esc(h.code || '')}" placeholder="如：BK-8849201" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">入住时间</label>
+                  <input class="field-input" name="checkIn" value="${esc(h.checkIn || '')}" placeholder="15:00 或 连住" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">退房时间</label>
+                  <input class="field-input" name="checkOut" value="${esc(h.checkOut || '')}" placeholder="11:00" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">地址 / 英文名（Google Maps 搜索与导航）</label>
+                <input class="field-input" name="location" value="${esc(h.location || '')}" placeholder="Hotel Gracery Shinjuku, Tokyo" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">当地语言地址（大字卡专用，可选，留空用上方地址）</label>
+                <textarea class="field-textarea" name="localAddress" placeholder="例如日文/泰文/韩文完整酒店名与门牌号">${esc(h.localAddress || '')}</textarea>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Google Maps 链接（可选，填了优先直达）</label>
+                <input class="field-input" name="mapUrl" value="${esc(h.mapUrl || '')}" placeholder="https://maps.app.goo.gl/..." />
+              </div>
+              <div class="field-group">
+                <label class="field-label">备注（行李寄存 / 地铁出口等）</label>
+                <textarea class="field-textarea" name="note">${esc(h.note || '')}</textarea>
+              </div>
+            </form>
+          `,
+          `
+            <button class="btn-secondary" data-action="close-modal">取消</button>
+            <button class="btn-primary" type="submit" form="hotel-edit-form">保存酒店</button>
+          `
+        );
+        document.getElementById('hotel-edit-form').onsubmit = function (e) {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          day.hotel = {
+            none: fd.get('none') === 'on',
+            name: fd.get('name').trim(),
+            status: fd.get('status'),
+            code: fd.get('code').trim(),
+            checkIn: fd.get('checkIn').trim(),
+            checkOut: fd.get('checkOut').trim(),
+            location: fd.get('location').trim(),
+            localAddress: fd.get('localAddress').trim(),
+            mapUrl: fd.get('mapUrl').trim(),
+            note: fd.get('note').trim()
+          };
+          ui.hotelOpen = true;
+          persist();
+          closeModal();
+          render();
+          showToast('已保存当晚酒店');
+        };
+      }
+
+      function openItemModal(day, item, typeOverride) {
+        const isNew = !item;
+        const type = isNew ? typeOverride : item.type;
+        const data = item || {
+          type,
+          mode: '机票',
+          time: '10:00',
+          endTime: '',
+          title: '',
+          status: type === 'transport' ? '未买' : (type === 'dining' ? '待预定' : '计划中'),
+          fromLabel: '',
+          toLabel: '',
+          fromLocation: '',
+          toLocation: '',
+          location: '',
+          localAddress: '',
+          hours: '',
+          closedDays: [],
+          mapUrl: '',
+          code: '',
+          seat: '',
+          party: '',
+          note: '',
+          done: false
+        };
+
+        const titleLabel = type === 'transport' ? '机票 / 车票' : (type === 'dining' ? '饭店美食' : '行程景点');
+        const statusOptions = type === 'transport'
+          ? ['未买', '已买', '已值机', '无需购票']
+          : (type === 'dining' ? ['待预定', '已预定', '无需预定'] : ['计划中', '已购票', '已预约', '已完成']);
+
+        let specificFields = '';
+        if (type === 'transport') {
+          specificFields = `
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">交通类型</label>
+                <select class="field-select" name="mode">
+                  ${['机票', '车票', '高铁/新干线', '巴士', '渡轮/租车'].map(m => `<option value="${m}" ${data.mode === m ? 'selected' : ''}>${m}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label">购票状态</label>
+                <select class="field-select" name="status">
+                  ${statusOptions.map(st => `<option value="${st}" ${data.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label">航班号 / 车次名称</label>
+              <input class="field-input" name="title" value="${esc(data.title)}" placeholder="例如：ANA NH920 / 成田特快 N'EX" required />
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">出发时间</label>
+                <input class="field-input" type="time" name="time" value="${esc(data.time)}" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label">到达时间</label>
+                <input class="field-input" type="time" name="endTime" value="${esc(data.endTime || '')}" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">出发站显示名</label>
+                <input class="field-input" name="fromLabel" value="${esc(data.fromLabel || '')}" placeholder="如：上海浦东 T2" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">到达站显示名</label>
+                <input class="field-input" name="toLabel" value="${esc(data.toLabel || '')}" placeholder="如：东京成田 T1" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">出发站地图关键词</label>
+                <input class="field-input" name="fromLocation" value="${esc(data.fromLocation || '')}" placeholder="Google Maps 搜索词" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">到达站地图关键词</label>
+                <input class="field-input" name="toLocation" value="${esc(data.toLocation || '')}" placeholder="Google Maps 搜索词" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label">当地语站点名（大字卡给司机看，可选）</label>
+              <input class="field-input" name="localAddress" value="${esc(data.localAddress || '')}" placeholder="如：羽田空港 第3ターミナル" />
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">订票确认号</label>
+                <input class="field-input" name="code" value="${esc(data.code || '')}" placeholder="如：6K8M2P" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">座位 / 车厢</label>
+                <input class="field-input" name="seat" value="${esc(data.seat || '')}" placeholder="如：18A / 指定席" />
+              </div>
+            </div>
+          `;
+        } else {
+          specificFields = `
+            <div class="field-group">
+              <label class="field-label">${type === 'dining' ? '饭店名称' : '景点 / 活动名称'}</label>
+              <input class="field-input" name="title" value="${esc(data.title)}" placeholder="${type === 'dining' ? '如：叙叙苑 新宿店' : '如：浅草寺 / 涩谷展望台'}" required />
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">开始时间</label>
+                <input class="field-input" type="time" name="time" value="${esc(data.time)}" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label">结束时间（可选）</label>
+                <input class="field-input" type="time" name="endTime" value="${esc(data.endTime || '')}" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">${type === 'dining' ? '预定状态' : '预约 / 门票状态'}</label>
+                <select class="field-select" name="status">
+                  ${statusOptions.map(st => `<option value="${st}" ${data.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label">${type === 'dining' ? '预定确认号' : '门票 / 预约码'}</label>
+                <input class="field-input" name="code" value="${esc(data.code || '')}" placeholder="可选" />
+              </div>
+            </div>
+            ${type === 'dining' ? `
+              <div class="field-group">
+                <label class="field-label">人数 / 座位备注</label>
+                <input class="field-input" name="party" value="${esc(data.party || '')}" placeholder="如：2 位 · 窗边席" />
+              </div>
+            ` : ''}
+            <div class="field-group">
+              <label class="field-label">营业时间（可选）</label>
+              <input class="field-input" name="hours" value="${esc(data.hours || '')}" placeholder="如：11:00–14:30, 17:00–22:00" />
+            </div>
+            ${renderClosedDaysPicker(data.closedDays)}
+            <div class="field-group">
+              <label class="field-label">地点 / 地址（Google Maps 跳转与导航）</label>
+              <input class="field-input" name="location" value="${esc(data.location || '')}" placeholder="建议填英文或当地地名，定位更准" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">当地语完整地址（大字卡给司机看，可选）</label>
+              <textarea class="field-textarea" name="localAddress" placeholder="留空则默认放大显示上方地址">${esc(data.localAddress || '')}</textarea>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Google Maps 链接（可选，填了优先直达）</label>
+              <input class="field-input" name="mapUrl" value="${esc(data.mapUrl || '')}" placeholder="https://maps.app.goo.gl/..." />
+            </div>
+          `;
+        }
+
+        openModal(
+          `${isNew ? '添加' : '编辑'}${titleLabel}`,
+          `
+            <form id="item-edit-form" class="field-group" style="gap:12px">
+              ${specificFields}
+              <div class="field-group">
+                <label class="field-label">备注 / 提醒</label>
+                <textarea class="field-textarea" name="note" placeholder="如：必点菜、行李要求、排队建议等">${esc(data.note || '')}</textarea>
+              </div>
+            </form>
+          `,
+          `
+            ${!isNew ? `<button class="btn-danger" id="btn-delete-item">${ICONS.trash}删除</button>` : ''}
+            <button class="btn-secondary" data-action="close-modal">取消</button>
+            <button class="btn-primary" type="submit" form="item-edit-form">保存</button>
+          `
+        );
+
+        document.getElementById('item-edit-form').onsubmit = function (e) {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const next = {
+            id: isNew ? uid('item') : item.id,
+            type,
+            mode: fd.get('mode') || '',
+            time: fd.get('time') || '',
+            endTime: fd.get('endTime') || '',
+            title: fd.get('title').trim(),
+            status: fd.get('status') || '',
+            fromLabel: (fd.get('fromLabel') || '').trim(),
+            toLabel: (fd.get('toLabel') || '').trim(),
+            fromLocation: (fd.get('fromLocation') || '').trim(),
+            toLocation: (fd.get('toLocation') || '').trim(),
+            location: (fd.get('location') || '').trim(),
+            localAddress: (fd.get('localAddress') || '').trim(),
+            hours: (fd.get('hours') || '').trim(),
+            closedDays: fd.getAll('closedDays'),
+            mapUrl: (fd.get('mapUrl') || '').trim(),
+            code: (fd.get('code') || '').trim(),
+            seat: (fd.get('seat') || '').trim(),
+            party: (fd.get('party') || '').trim(),
+            note: (fd.get('note') || '').trim(),
+            done: isNew ? false : Boolean(item.done)
+          };
+          if (isNew) {
+            day.items.push(next);
+          } else {
+            const idx = day.items.findIndex(x => x.id === item.id);
+            if (idx >= 0) day.items[idx] = next;
+          }
+          persist();
+          closeModal();
+          render();
+          showToast(isNew ? '已添加到时间轴' : '已保存修改');
+        };
+
+        const delBtn = document.getElementById('btn-delete-item');
+        if (delBtn) {
+          delBtn.onclick = function () {
+            day.items = day.items.filter(x => x.id !== item.id);
+            persist();
+            closeModal();
+            render();
+            showToast('已删除该项');
+          };
+        }
+      }
+
+      function openBackupModal(day, backup) {
+        const isNew = !backup;
+        const b = backup || {
+          type: 'dining',
+          tag: '备选饭店',
+          title: '',
+          location: '',
+          localAddress: '',
+          hours: '',
+          closedDays: [],
+          mapUrl: '',
+          note: ''
+        };
+        openModal(
+          `${isNew ? '添加' : '编辑'} Plan B 备选`,
+          `
+            <form id="backup-edit-form" class="field-group" style="gap:12px">
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">类别</label>
+                  <select class="field-select" name="type">
+                    <option value="dining" ${b.type === 'dining' ? 'selected' : ''}>饭店美食</option>
+                    <option value="activity" ${b.type !== 'dining' ? 'selected' : ''}>景点 / 室内活动</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">备选标签</label>
+                  <input class="field-input" name="tag" value="${esc(b.tag || '')}" placeholder="如：备选饭店 / 雨天备选 / 顺路逛" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">名称</label>
+                <input class="field-input" name="title" value="${esc(b.title)}" placeholder="如：新江之岛水族馆" required />
+              </div>
+              <div class="field-group">
+                <label class="field-label">营业时间（可选）</label>
+                <input class="field-input" name="hours" value="${esc(b.hours || '')}" placeholder="如：10:00–20:00" />
+              </div>
+              ${renderClosedDaysPicker(b.closedDays)}
+              <div class="field-group">
+                <label class="field-label">地点 / 地址（用于 Google Maps）</label>
+                <input class="field-input" name="location" value="${esc(b.location || '')}" placeholder="英文或当地地名" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">当地语完整地址（大字卡专用，可选）</label>
+                <textarea class="field-textarea" name="localAddress">${esc(b.localAddress || '')}</textarea>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Google Maps 链接（可选）</label>
+                <input class="field-input" name="mapUrl" value="${esc(b.mapUrl || '')}" placeholder="https://maps.app.goo.gl/..." />
+              </div>
+              <div class="field-group">
+                <label class="field-label">备注（什么时候启用）</label>
+                <textarea class="field-textarea" name="note" placeholder="如：下雨替代 / 主餐厅排队太久时切换">${esc(b.note || '')}</textarea>
+              </div>
+            </form>
+          `,
+          `
+            ${!isNew ? `<button class="btn-danger" id="btn-delete-backup">${ICONS.trash}删除</button>` : ''}
+            <button class="btn-secondary" data-action="close-modal">取消</button>
+            <button class="btn-primary" type="submit" form="backup-edit-form">保存备选</button>
+          `
+        );
+
+        document.getElementById('backup-edit-form').onsubmit = function (e) {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const type = fd.get('type');
+          const next = {
+            id: isNew ? uid('bk') : b.id,
+            type,
+            tag: fd.get('tag').trim() || (type === 'dining' ? '备选饭店' : '备选景点'),
+            title: fd.get('title').trim(),
+            hours: fd.get('hours').trim(),
+            closedDays: fd.getAll('closedDays'),
+            location: fd.get('location').trim(),
+            localAddress: fd.get('localAddress').trim(),
+            mapUrl: fd.get('mapUrl').trim(),
+            note: fd.get('note').trim()
+          };
+          if (isNew) {
+            day.backups.push(next);
+          } else {
+            const idx = day.backups.findIndex(x => x.id === b.id);
+            if (idx >= 0) day.backups[idx] = next;
+          }
+          ui.planBOpen = true;
+          persist();
+          closeModal();
+          render();
+          showToast(isNew ? '已添加到 Plan B' : '已保存备选');
+        };
+
+        const delBtn = document.getElementById('btn-delete-backup');
+        if (delBtn) {
+          delBtn.onclick = function () {
+            day.backups = day.backups.filter(x => x.id !== b.id);
+            persist();
+            closeModal();
+            render();
+            showToast('已删除该备选');
+          };
+        }
+      }
+
+      function openPromoteBackupModal(day, b) {
+        const defaultTime = getCurrentHHMM();
+        openModal(
+          '转正加入今日时间轴',
+          `
+            <form id="promote-form" class="field-group" style="gap:12px">
+              <div style="font-size:14px;font-weight:700">${esc(b.title)}</div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">安排时间</label>
+                  <input class="field-input" type="time" name="time" value="${esc(defaultTime)}" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">结束时间（可选）</label>
+                  <input class="field-input" type="time" name="endTime" value="" />
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-secondary)">
+                <input type="checkbox" name="removeFromBackup" checked /> 加入后从 Plan B 列表移除
+              </label>
+            </form>
+          `,
+          `
+            <button class="btn-secondary" data-action="close-modal">取消</button>
+            <button class="btn-primary" type="submit" form="promote-form">确认加入</button>
+          `
+        );
+
+        document.getElementById('promote-form').onsubmit = function (e) {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const promoted = {
+            id: uid('item'),
+            type: b.type === 'dining' ? 'dining' : 'activity',
+            time: fd.get('time') || '12:00',
+            endTime: fd.get('endTime') || '',
+            title: b.title,
+            status: b.type === 'dining' ? '无需预定' : '计划中',
+            location: b.location || '',
+            localAddress: b.localAddress || '',
+            hours: b.hours || '',
+            closedDays: Array.isArray(b.closedDays) ? [...b.closedDays] : [],
+            mapUrl: b.mapUrl || '',
+            code: '',
+            party: '',
+            note: b.note || '',
+            done: false
+          };
+          day.items.push(promoted);
+          if (fd.get('removeFromBackup') === 'on') {
+            day.backups = day.backups.filter(x => x.id !== b.id);
+          }
+          persist();
+          closeModal();
+          render();
+          showToast('已转正加入今日时间轴');
+          setTimeout(() => {
+            const el = document.getElementById('card-' + promoted.id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
+        };
+      }
+
+      function openShareModal() {
+        openModal(
+          '分享、备份与模板管理',
+          `
+            <button class="share-option-card" id="btn-export-ro">
+              <div>
+                <div class="share-option-title">导出只读版 HTML（推荐发给同行人）</div>
+                <div class="share-option-desc">生成独立网页文件，锁定行程防误改；对方仍可使用 Google Maps、大字卡与清单勾选。拖入 Netlify Drop 即可发链接。</div>
+              </div>
+              <span style="color:var(--accent-ink);font-weight:700;font-size:13px;flex-shrink:0">导出</span>
+            </button>
+
+            <button class="share-option-card" id="btn-export-json">
+              <div>
+                <div class="share-option-title">导出 JSON 数据备份</div>
+                <div class="share-option-desc">保存完整行程数据文件，方便在电脑与手机之间同步或继续编辑。</div>
+              </div>
+              <span style="color:var(--ink-secondary);font-weight:700;font-size:13px;flex-shrink:0">备份</span>
+            </button>
+
+            <button class="share-option-card" id="btn-import-json">
+              <div>
+                <div class="share-option-title">导入 JSON 恢复行程</div>
+                <div class="share-option-desc">读取之前导出的 .json 备份文件，覆盖当前行程。</div>
+              </div>
+              <span style="color:var(--ink-secondary);font-weight:700;font-size:13px;flex-shrink:0">导入</span>
+            </button>
+
+            <div style="height:1px;background:var(--border);margin:4px 0"></div>
+
+            <button class="share-option-card" id="btn-clear-blank">
+              <div>
+                <div class="share-option-title">一键清空，新建空白行程</div>
+                <div class="share-option-desc">清除示例内容，保留 1 天空白结构并进入编辑模式，立刻填写你的旅行计划。</div>
+              </div>
+              <span style="color:var(--status-danger-ink);font-weight:700;font-size:13px;flex-shrink:0">清空</span>
+            </button>
+
+            <button class="share-option-card" id="btn-reset-demo">
+              <div>
+                <div class="share-option-title">恢复 3 天东京示例模板</div>
+                <div class="share-option-desc">重新加载预置的完整示例数据。</div>
+              </div>
+              <span style="color:var(--ink-muted);font-weight:700;font-size:13px;flex-shrink:0">恢复</span>
+            </button>
+          `,
+          `<button class="btn-secondary" style="width:100%" data-action="close-modal">关闭</button>`
+        );
+
+        document.getElementById('btn-export-ro').onclick = exportReadOnlyHtml;
+        document.getElementById('btn-export-json').onclick = exportJsonBackup;
+        document.getElementById('btn-import-json').onclick = function () {
+          document.getElementById('json-file-input').click();
+        };
+        document.getElementById('btn-clear-blank').onclick = function () {
+          if (!confirm('确定清空当前内容，新建一份空白行程吗？（建议先导出 JSON 备份）')) return;
+          const dateStr = getLocalTodayStr();
+          state = normalizeState({
+            id: uid('trip'),
+            readOnly: false,
+            title: '我的旅行行程',
+            subtitle: `${shortDate(dateStr)} 出发 · 点击右上角编辑完善`,
+            driverPhrase: '请带我去这里 / Please take me here',
+            days: [
+              {
+                id: 'day-1',
+                date: dateStr,
+                weekday: getWeekdayFromDate(dateStr),
+                title: '第 1 天行程',
+                hotel: {
+                  none: false,
+                  name: '待填写当晚酒店',
+                  status: '待定',
+                  checkIn: '15:00',
+                  checkOut: '11:00',
+                  code: '',
+                  location: '',
+                  localAddress: '',
+                  mapUrl: '',
+                  note: ''
+                },
+                carryList: [
+                  { id: uid('c'), text: '护照 / 身份证', checked: false },
+                  { id: uid('c'), text: '充电宝 + 数据线', checked: false }
+                ],
+                items: [],
+                backups: []
+              }
+            ],
+            packing: [
+              {
+                id: uid('cat'),
+                category: '证件与必备',
+                items: [
+                  { id: uid('p'), text: '护照 / 签证 / 身份证', checked: false },
+                  { id: uid('p'), text: '信用卡 & 少量现金', checked: false }
+                ]
+              },
+              {
+                id: uid('cat'),
+                category: '电子与衣物',
+                items: [
+                  { id: uid('p'), text: '手机漫游 / eSIM', checked: false },
+                  { id: uid('p'), text: '换洗衣物与洗漱用品', checked: false }
+                ]
+              }
+            ]
+          });
+          ui.activeDayId = state.days[0].id;
+          ui.activeTab = 'daily';
+          ui.editMode = true;
+          persist();
+          closeModal();
+          render();
+          showToast('已创建空白行程并进入编辑模式');
+        };
+        document.getElementById('btn-reset-demo').onclick = function () {
+          if (!confirm('确定恢复为预置的 3 天东京示例模板吗？')) return;
+          state = normalizeState(deepClone(INITIAL_CONFIG));
+          state.readOnly = false;
+          ui.activeDayId = state.days[0] ? state.days[0].id : '';
+          ui.activeTab = 'daily';
+          persist();
+          closeModal();
+          render();
+          showToast('已恢复示例模板');
+        };
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function sanitizeFilename(name) {
+        return String(name || 'travel-itinerary').replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 40) || 'travel-itinerary';
+      }
+
+      function exportReadOnlyHtml() {
+        const clone = document.documentElement.cloneNode(true);
+        const appRoot = clone.querySelector('#app-root');
+        const modalRoot = clone.querySelector('#modal-root');
+        const toastRoot = clone.querySelector('#toast-root');
+        if (appRoot) appRoot.innerHTML = '';
+        if (modalRoot) modalRoot.innerHTML = '';
+        if (toastRoot) toastRoot.innerHTML = '';
+
+        const exportPayload = deepClone(state);
+        exportPayload.readOnly = true;
+        exportPayload.id = (state.id || 'trip') + '-' + Date.now().toString(36);
+
+        const cfgScript = clone.querySelector('#initial-trip-config');
+        if (cfgScript) {
+          cfgScript.textContent = '\n' + JSON.stringify(exportPayload, null, 2).replace(/</g, '\\u003c') + '\n';
+        }
+
+        const titleEl = clone.querySelector('title');
+        if (titleEl) {
+          titleEl.textContent = `${state.title || '旅行行程'} · 只读清单`;
+        }
+
+        const htmlString = '<!DOCTYPE html>\n' + clone.outerHTML;
+        triggerDownload(`${sanitizeFilename(state.title)}-只读版.html`, htmlString, 'text/html;charset=utf-8');
+        closeModal();
+        showToast('已导出只读版 HTML');
+      }
+
+      function exportJsonBackup() {
+        const payload = deepClone(state);
+        payload.readOnly = false;
+        triggerDownload(`${sanitizeFilename(state.title)}-备份.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+        closeModal();
+        showToast('已导出 JSON 备份');
+      }
+
+      /* Event Delegation */
+      document.addEventListener('click', function (e) {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+
+        const action = target.dataset.action;
+
+        if (action === 'backdrop-close') {
+          if (e.target === target) closeModal();
+          return;
+        }
+        if (action === 'close-modal') {
+          closeModal();
+          return;
+        }
+        if (action === 'set-mode' && !IS_READ_ONLY) {
+          ui.editMode = target.dataset.mode === 'edit';
+          render();
+          return;
+        }
+        if (action === 'open-share' && !IS_READ_ONLY) {
+          openShareModal();
+          return;
+        }
+        if (action === 'edit-trip-meta' && !IS_READ_ONLY) {
+          openTripMetaModal();
+          return;
+        }
+        if (action === 'switch-tab') {
+          ui.activeTab = target.dataset.tab;
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          return;
+        }
+        if (action === 'select-day') {
+          ui.activeDayId = target.dataset.dayId;
+          render();
+          return;
+        }
+        if (action === 'jump-day') {
+          ui.activeDayId = target.dataset.dayId;
+          ui.activeTab = 'daily';
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          return;
+        }
+        if (action === 'scroll-to-item') {
+          const el = document.getElementById('card-' + target.dataset.itemId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        if (action === 'add-day' && !IS_READ_ONLY) {
+          const last = state.days[state.days.length - 1];
+          let nextDate = '';
+          if (last && last.date) {
+            const p = last.date.split('-').map(Number);
+            if (p.length === 3 && !p.some(isNaN)) {
+              const dt = new Date(p[0], p[1] - 1, p[2] + 1);
+              nextDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+            }
+          }
+          const newDay = {
+            id: uid('day'),
+            date: nextDate,
+            weekday: getWeekdayFromDate(nextDate),
+            title: `第 ${state.days.length + 1} 天行程`,
+            hotel: {
+              none: false,
+              name: last && last.hotel && !last.hotel.none ? last.hotel.name : '待填写酒店',
+              status: '待定',
+              checkIn: '15:00',
+              checkOut: '11:00',
+              code: '',
+              location: last && last.hotel ? last.hotel.location : '',
+              localAddress: last && last.hotel ? (last.hotel.localAddress || '') : '',
+              mapUrl: '',
+              note: ''
+            },
+            carryList: [
+              { id: uid('c'), text: '护照 / 身份证', checked: false },
+              { id: uid('c'), text: '移动电源', checked: false }
+            ],
+            items: [],
+            backups: []
+          };
+          state.days.push(newDay);
+          ui.activeDayId = newDay.id;
+          persist();
+          render();
+          showToast(`已添加 Day ${state.days.length}`);
+          return;
+        }
+        if (action === 'edit-day' && !IS_READ_ONLY) {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          if (day) openDayModal(day);
+          return;
+        }
+        if (action === 'toggle-carry') {
+          ui.carryOpen = !ui.carryOpen;
+          render();
+          return;
+        }
+        if (action === 'toggle-hotel') {
+          ui.hotelOpen = !ui.hotelOpen;
+          render();
+          return;
+        }
+        if (action === 'toggle-planb') {
+          ui.planBOpen = !ui.planBOpen;
+          render();
+          return;
+        }
+        if (action === 'toggle-carry-item') {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          const item = day && day.carryList.find(i => i.id === target.dataset.itemId);
+          if (item) {
+            item.checked = !item.checked;
+            persist();
+            render();
+          }
+          return;
+        }
+        if (action === 'del-carry-item' && !IS_READ_ONLY) {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          if (day) {
+            day.carryList = day.carryList.filter(i => i.id !== target.dataset.itemId);
+            persist();
+            render();
+          }
+          return;
+        }
+        if (action === 'edit-hotel' && !IS_READ_ONLY) {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          if (day) openHotelModal(day);
+          return;
+        }
+        if (action === 'show-hotel-card') {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          const h = day && day.hotel;
+          if (h) {
+            const cnSub = [h.name, h.code ? `订单号：${h.code}` : '', h.note].filter(Boolean).join(' · ');
+            openShowCard({
+              entries: [{
+                label: '酒店',
+                mainText: h.localAddress || h.location || h.name,
+                cnSub,
+                mapQuery: h.location || h.name,
+                mapUrl: h.mapUrl
+              }]
+            });
+          }
+          return;
+        }
+        if (action === 'show-item-card') {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          const it = day && day.items.find(x => x.id === target.dataset.itemId);
+          if (!it) return;
+          if (it.type === 'transport') {
+            const entries = [];
+            if (it.fromLocation || it.fromLabel) {
+              entries.push({
+                label: '出发站',
+                mainText: it.fromLocation || it.fromLabel,
+                cnSub: `${it.title} · 出发：${it.fromLabel || it.fromLocation} (${it.time || '--:--'})`,
+                mapQuery: it.fromLocation || it.fromLabel,
+                mapUrl: ''
+              });
+            }
+            if (it.localAddress || it.toLocation || it.toLabel) {
+              entries.push({
+                label: '到达站',
+                mainText: it.localAddress || it.toLocation || it.toLabel,
+                cnSub: `${it.title} · 到达：${it.toLabel || it.toLocation}${it.code ? ' · 确认号 ' + it.code : ''}`,
+                mapQuery: it.toLocation || it.toLabel,
+                mapUrl: it.mapUrl
+              });
+            }
+            openShowCard({ entries, initialIndex: entries.length > 1 ? 1 : 0 });
+          } else {
+            const cnSub = [it.title, it.code ? `确认号：${it.code}` : '', it.party || '', it.hours ? `营业：${it.hours}` : ''].filter(Boolean).join(' · ');
+            openShowCard({
+              entries: [{
+                label: it.type === 'dining' ? '饭店' : '地点',
+                mainText: it.localAddress || it.location || it.title,
+                cnSub,
+                mapQuery: it.location || it.title,
+                mapUrl: it.mapUrl
+              }]
+            });
+          }
+          return;
+        }
+        if (action === 'show-backup-card') {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          const b = day && day.backups.find(x => x.id === target.dataset.backupId);
+          if (!b) return;
+          const cnSub = [b.title, b.hours ? `营业：${b.hours}` : '', b.note || ''].filter(Boolean).join(' · ');
+          openShowCard({
+            entries: [{
+              label: '备选',
+              mainText: b.localAddress || b.location || b.title,
+              cnSub,
+              mapQuery: b.location || b.title,
+              mapUrl: b.mapUrl
+            }]
+          });
+          return;
+        }
+        if (action === 'toggle-item-done') {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          const item = day && day.items.find(i => i.id === target.dataset.itemId);
+          if (item) {
+            item.done = !item.done;
+            persist();
+            render();
+          }
+          return;
+        }
+        if (action === 'add-item' && !IS_READ_ONLY) {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          if (day) openItemModal(day, null, target.dataset.type);
+          return;
+        }
+        if (action === 'edit-item' && !IS_READ_ONLY) {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          const item = day && day.items.find(i => i.id === target.dataset.itemId);
+          if (day && item) openItemModal(day, item);
+          return;
+        }
+        if (action === 'add-backup' && !IS_READ_ONLY) {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          if (day) openBackupModal(day, null);
+          return;
+        }
+        if (action === 'edit-backup' && !IS_READ_ONLY) {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          const b = day && day.backups.find(x => x.id === target.dataset.backupId);
+          if (day && b) openBackupModal(day, b);
+          return;
+        }
+        if (action === 'promote-backup' && !IS_READ_ONLY) {
+          const day = state.days.find(d => d.id === target.dataset.dayId);
+          const b = day && day.backups.find(x => x.id === target.dataset.backupId);
+          if (day && b) openPromoteBackupModal(day, b);
+          return;
+        }
+        if (action === 'copy-text') {
+          copyText(target.dataset.text, target.dataset.label);
+          return;
+        }
+        if (action === 'overview-filter') {
+          ui.overviewFilter = target.dataset.filter;
+          render();
+          return;
+        }
+        if (action === 'packing-filter') {
+          ui.packingFilter = target.dataset.filter;
+          render();
+          return;
+        }
+        if (action === 'toggle-pack-item') {
+          const cat = state.packing.find(c => c.id === target.dataset.catId);
+          const it = cat && (cat.items || []).find(i => i.id === target.dataset.itemId);
+          if (it) {
+            it.checked = !it.checked;
+            persist();
+            render();
+          }
+          return;
+        }
+        if (action === 'del-pack-item' && !IS_READ_ONLY) {
+          const cat = state.packing.find(c => c.id === target.dataset.catId);
+          if (cat) {
+            cat.items = (cat.items || []).filter(i => i.id !== target.dataset.itemId);
+            persist();
+            render();
+          }
+          return;
+        }
+      });
+
+      document.addEventListener('submit', function (e) {
+        const form = e.target;
+        const type = form.dataset.form;
+        if (!type || IS_READ_ONLY) return;
+        e.preventDefault();
+
+        if (type === 'add-carry') {
+          const day = state.days.find(d => d.id === form.dataset.dayId);
+          const text = new FormData(form).get('text').trim();
+          if (day && text) {
+            day.carryList.push({ id: uid('c'), text, checked: false });
+            persist();
+            render();
+          }
+        } else if (type === 'add-pack-item') {
+          const cat = state.packing.find(c => c.id === form.dataset.catId);
+          const text = new FormData(form).get('text').trim();
+          if (cat && text) {
+            cat.items.push({ id: uid('p'), text, checked: false });
+            persist();
+            render();
+          }
+        } else if (type === 'add-pack-cat') {
+          const category = new FormData(form).get('category').trim();
+          if (category) {
+            state.packing.push({ id: uid('cat'), category, items: [] });
+            persist();
+            render();
+            showToast(`已新建分类「${category}」`);
+          }
+        }
+      });
+
+      document.getElementById('json-file-input').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.days)) throw new Error('格式无效');
+            parsed.readOnly = false;
+            state = normalizeState(parsed);
+            const t = getLocalTodayStr();
+            const matched = state.days.find(d => d.date === t);
+            ui.activeDayId = matched ? matched.id : (state.days[0] ? state.days[0].id : '');
+            ui.activeTab = 'daily';
+            persist();
+            closeModal();
+            render();
+            showToast('已成功导入行程备份');
+          } catch (_) {
+            showToast('导入失败：JSON 文件格式不正确');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Refresh Next-Up highlight periodically while open on today
+      setInterval(() => {
+        if (ui.activeTab === 'daily') {
+          const day = getActiveDay();
+          if (day && day.date === getLocalTodayStr() && !document.getElementById('modal-root').innerHTML) {
+            render();
+          }
+        }
+      }, 60000);
+
+      render();
+    })();
+  </script>
+</body>
+</html>
