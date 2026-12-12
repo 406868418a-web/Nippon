@@ -2,89 +2,2009 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nippon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Nippon · 日本旅行地图｜翻译菜单 · 备选点单</title>
+  <meta name="description" content="日本自由行交互地图，支持餐厅中/日双语翻译菜单、备选菜品清单、大字日文点单卡与 Google Maps 一键导航，断网离线可用。" />
+  <meta name="theme-color" content="#c73e3a" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- 本地化 Leaflet 资源：无需外部 CDN，配合 Service Worker 离线秒开 -->
+  <link rel="stylesheet" href="./assets/leaflet/leaflet.css" />
+  <script src="./assets/leaflet/leaflet.js"></script>
+  <!-- 独立数据文件：兼容 GitHub Pages 与本地双击打开 -->
+  <script src="./data/places.js"></script>
+
   <style>
     :root {
-      --bg: #faf7f2;
+      --primary: #c73e3a;
+      --primary-dark: #a32c28;
+      --primary-soft: #fdf2f2;
+      --ink: #1c1917;
+      --ink-2: #44403c;
+      --muted: #78716c;
+      --bg: #faf8f5;
       --card: #ffffff;
-      --ink: #1f2421;
-      --muted: #5c635e;
-      --accent: #c73e3a;
-      --border: #e6dfd5;
+      --border: #e7e2da;
+      --good-bg: #f0fdf4;
+      --good-bd: #bbf7d0;
+      --good-ink: #166534;
+      --warn-bg: #fffbeb;
+      --warn-bd: #fde68a;
+      --warn-ink: #92400e;
+      --shadow: 0 12px 32px rgba(28, 25, 23, 0.14);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
     }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(199, 62, 58, 0.08), transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(199, 62, 58, 0.06), transparent 40%),
-        var(--bg);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    }
-    .card {
-      width: 100%;
-      max-width: 560px;
-      padding: 48px 36px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(31, 36, 33, 0.06);
-      text-align: center;
-    }
-    .sun {
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 20px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 6px 18px rgba(199, 62, 58, 0.28);
-    }
-    .kicker {
-      font-size: 12px;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-    h1 {
-      font-size: 40px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      margin-bottom: 16px;
-    }
-    p {
-      font-size: 15px;
-      line-height: 1.75;
-      color: var(--muted);
-    }
-    .status {
-      display: inline-block;
-      margin-top: 24px;
-      padding: 8px 16px;
-      font-size: 13px;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Hiragino Kaku Gothic ProN", "Microsoft YaHei", sans-serif;
       color: var(--ink);
       background: var(--bg);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    /* 离线提示条（非阻塞） */
+    .offline-banner {
+      position: fixed;
+      top: calc(56px + var(--safe-top));
+      left: 0;
+      right: 0;
+      z-index: 950;
+      background: #292524;
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      padding: 6px 12px;
+      display: none;
+    }
+    .offline-banner.show { display: block; }
+
+    /* 顶部栏 */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: calc(56px + var(--safe-top));
+      padding-top: var(--safe-top);
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding-left: 14px; padding-right: 14px; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: #faf7f2;
       border: 1px solid var(--border);
-      border-radius: 999px;
+      display: grid; place-items: center; flex-shrink: 0; overflow: hidden;
+    }
+    .brand-icon img { width: 100%; height: 100%; display: block; }
+    .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .btn {
+      border: none; border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: .16s; text-decoration: none; white-space: nowrap; font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-dark:hover:not(:disabled) { background: #0c0a09; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #f5f2ed; }
+    .btn-nav {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #fff;
+    }
+    .btn-nav:hover { opacity: .94; }
+
+    /* 主布局 */
+    .app { position: fixed; top: calc(56px + var(--safe-top)); bottom: 0; left: 0; right: 0; display: flex; }
+    .sidebar {
+      width: 410px; max-width: 45vw; background: var(--card); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; z-index: 600;
+    }
+
+    .city-bar {
+      padding: 8px 12px 0;
+      display: none;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .city-bar.show { display: flex; }
+    .city-bar::-webkit-scrollbar { display: none; }
+    .city-chip {
+      padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+      cursor: pointer; flex-shrink: 0; font-family: inherit;
+    }
+    .city-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .filter-bar {
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      cursor: pointer; flex-shrink: 0; font-family: inherit;
+    }
+    .chip.active { background: var(--primary-soft); color: var(--primary); border-color: #f3b8b6; }
+
+    .place-list {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 10px 10px calc(12px + var(--safe-bottom));
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .empty-list {
+      text-align: center; color: var(--muted); font-size: 13px; padding: 36px 16px; line-height: 1.7;
+    }
+
+    .place-card {
+      display: flex; gap: 10px; padding: 10px; border-radius: 14px; border: 1px solid var(--border);
+      background: #fff; cursor: pointer; transition: .16s;
+    }
+    .place-card:hover { border-color: #d6ccc0; box-shadow: 0 4px 14px rgba(28, 25, 23, 0.06); }
+    .place-card.active { border-color: var(--primary); background: #fffafa; box-shadow: 0 4px 16px rgba(199, 62, 58, 0.12); }
+
+    .card-thumb {
+      width: 84px; height: 84px; border-radius: 10px; overflow: hidden; flex-shrink: 0;
+      background: linear-gradient(135deg, #f5f2ed, #ebe5dc);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 11px; text-align: center; padding: 4px; gap: 3px;
+    }
+    .card-thumb .thumb-icon { font-size: 24px; line-height: 1; }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .card-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 600; flex-shrink: 0; }
+    .badge-food { background: #fff7ed; color: #c2410c; }
+    .badge-scenic { background: #ecfdf5; color: #047857; }
+    .badge-shop { background: #fdf2f8; color: #be185d; }
+    .badge-hotel { background: #eef2ff; color: #4338ca; }
+    .badge-transit { background: #f0f9ff; color: #0369a1; }
+
+    .card-desc {
+      font-size: 12px; color: var(--muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; line-height: 1.45; margin: 4px 0;
+    }
+    .card-pills { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px; }
+    .card-pill {
+      font-size: 10px; padding: 1px 6px; border-radius: 5px;
+      background: var(--bg); color: var(--ink-2); border: 1px solid var(--border); font-weight: 600;
+    }
+    .card-pill.menu-pill {
+      background: var(--primary-soft); color: var(--primary); border-color: #f3b8b6;
+    }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); gap: 6px; }
+    .card-foot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-nav { color: #2563eb; font-weight: 600; text-decoration: none; flex-shrink: 0; }
+
+    /* 地图容器 */
+    .map-wrap { flex: 1; position: relative; overflow: hidden; }
+    #map { width: 100%; height: 100%; z-index: 1; background: #ede9e2; }
+    .map-tools {
+      position: absolute; top: 12px; right: 12px; z-index: 500;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .tool-btn {
+      background: rgba(255,255,255,.96); border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,.08); color: var(--ink); font-family: inherit;
+    }
+    .tool-btn:hover { background: var(--bg); }
+    .pick-banner {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 800;
+      background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; box-shadow: var(--shadow);
+      display: none; align-items: center; gap: 10px; white-space: nowrap;
+    }
+
+    /* 详情抽屉 */
+    .drawer {
+      position: absolute; top: 12px; left: 12px; bottom: 12px; width: 440px; max-width: calc(100% - 24px);
+      background: #fff; border-radius: 18px; box-shadow: var(--shadow); z-index: 700;
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+      transform: translateX(-120%); opacity: 0; pointer-events: none; visibility: hidden;
+      transition: transform .24s ease, opacity .2s ease, visibility .24s ease;
+    }
+    .drawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; visibility: visible; }
+
+    /* 紧凑头部（切到菜单Tab时替换轮播图） */
+    .drawer-compact-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .drawer.menu-mode .drawer-compact-head { display: flex; }
+    .drawer.menu-mode .gallery { display: none; }
+    .compact-title { min-width: 0; }
+    .compact-title h2 { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .compact-title span { font-size: 12px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .close-circle {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border);
+      background: #fff; color: var(--ink); font-size: 16px; cursor: pointer; flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+
+    /* 详情实拍轮播区 */
+    .gallery { position: relative; width: 100%; height: 215px; background: #1c1917; flex-shrink: 0; overflow: hidden; touch-action: pan-y; }
+    .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+    .gallery-placeholder {
+      width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #f5f2ed; background: linear-gradient(135deg, #292524, #44403c);
+      padding: 18px; text-align: center; gap: 8px;
+    }
+    .gallery-placeholder p { font-size: 12px; color: #d6d3d1; line-height: 1.5; }
+    .gallery-close {
+      position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(0,0,0,.55); color: #fff; border: none; font-size: 17px; cursor: pointer; z-index: 4;
+    }
+    .gallery-nav {
+      position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(0,0,0,.5); color: #fff; border: none; font-size: 18px; cursor: pointer; z-index: 3;
+    }
+    .gallery-prev { left: 10px; }
+    .gallery-next { right: 10px; }
+    .gallery-caption {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 8px;
+      background: linear-gradient(transparent, rgba(0,0,0,.78)); color: #fff;
+      font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .photo-upload-chip {
+      background: rgba(255,255,255,.22); backdrop-filter: blur(6px); color: #fff;
+      border: 1px solid rgba(255,255,255,.4); border-radius: 999px;
+      padding: 3px 9px; font-size: 11px; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* 抽屉顶部双 Tab */
+    .drawer-tabs {
+      display: none;
+      padding: 8px 12px;
+      gap: 8px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .drawer-tabs.show { display: flex; }
+    .d-tab {
+      flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: inherit; transition: .15s;
+    }
+    .d-tab.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(199, 62, 58, 0.22);
+    }
+    .tab-count {
+      font-size: 11px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(0,0,0,.1); color: inherit;
+    }
+    .d-tab.active .tab-count { background: rgba(255,255,255,.24); }
+
+    .drawer-content {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 14px 15px 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .drawer-header h2 { font-size: 18px; font-weight: 800; margin-bottom: 3px; }
+    .drawer-jp-sub { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .drawer-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .section-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; }
+    .section-box.good { background: var(--good-bg); border-color: var(--good-bd); }
+    .section-box.pit { background: #fff7ed; border-color: #fed7aa; }
+    .section-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .section-box p, .section-box li { font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+    .section-box ul { padding-left: 17px; display: flex; flex-direction: column; gap: 4px; }
+
+    /* 到店速查条 */
+    .quick-info-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .qi-grid { display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+    .qi-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; line-height: 1.4; }
+    .qi-label { color: var(--muted); flex-shrink: 0; }
+    .qi-val { font-weight: 600; text-align: right; color: var(--ink); }
+    .pay-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+    }
+    .pay-cash { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+    .pay-cashless { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+    .pay-card { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .reserve-link {
+      display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px;
+      background: var(--primary); color: #fff; font-size: 11px; text-decoration: none; font-weight: 600;
+    }
+
+    .menu-note-box {
+      background: var(--warn-bg); border: 1px solid var(--warn-bd); color: var(--warn-ink);
+      border-radius: 10px; padding: 9px 11px; font-size: 12.5px; line-height: 1.5;
+    }
+
+    /* 菜单原图条 */
+    .menu-img-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; margin-top: 6px; }
+    .menu-img-thumb {
+      width: 96px; height: 72px; border-radius: 8px; overflow: hidden; flex-shrink: 0;
+      border: 1px solid var(--border); position: relative; cursor: zoom-in; background: #eee;
+    }
+    .menu-img-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .menu-img-del {
+      position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%;
+      background: rgba(0,0,0,.65); color: #fff; border: none; font-size: 12px; cursor: pointer;
+    }
+    .mini-action-btn {
+      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+      color: var(--ink-2); font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .mini-action-btn:hover { background: #f3efe9; }
+
+    /* 备选 / 想吃清单置顶区 */
+    .shortlist-box {
+      background: #fff8f7; border: 1.5px solid #f3c4c2; border-radius: 14px; padding: 11px 12px;
+    }
+    .shortlist-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .shortlist-head h3 { font-size: 13.5px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 5px; }
+    .shortlist-actions { display: flex; gap: 5px; }
+    .shortlist-empty { font-size: 12.5px; color: var(--muted); line-height: 1.6; padding: 4px 0; }
+    .shortlist-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 0; border-top: 1px dashed #eed5d3;
+    }
+    .shortlist-row:first-of-type { border-top: none; padding-top: 2px; }
+    .sl-info { min-width: 0; flex: 1; }
+    .sl-cn { font-size: 13px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .sl-jp { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+    .sl-price { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .period-mini {
+      font-size: 10px; padding: 1px 5px; border-radius: 4px;
+      background: #f5f2ed; color: var(--ink-2); border: 1px solid var(--border); font-weight: 700;
+    }
+
+    /* 午/晚市切换条 */
+    .period-bar { display: flex; gap: 6px; }
+    .period-btn {
+      flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; color: var(--ink-2); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; text-align: center; font-family: inherit;
+    }
+    .period-btn small { display: block; font-size: 10.5px; font-weight: 500; opacity: .8; margin-top: 1px; }
+    .period-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* 双语分类菜单 */
+    .menu-cat-block { display: flex; flex-direction: column; gap: 8px; }
+    .menu-cat-title {
+      font-size: 13px; font-weight: 800; color: var(--ink);
+      padding: 4px 2px; border-bottom: 1px solid var(--border);
+    }
+    .dish-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px;
+      background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      transition: .14s;
+    }
+    .dish-card.selected { border-color: var(--primary); background: #fffafa; }
+    .dish-main { flex: 1; min-width: 0; }
+    .dish-cn-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .dish-cn { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .dish-tag {
+      font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 700;
+      background: var(--bg); color: var(--ink-2); border: 1px solid var(--border);
+    }
+    .dish-tag.preset { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .dish-jp { font-size: 13px; font-weight: 700; color: var(--primary-dark); margin-top: 3px; letter-spacing: 0.01em; }
+    .dish-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
+    .dish-price-row { font-size: 12px; color: var(--ink-2); margin-top: 5px; font-weight: 700; }
+    .dish-price-row span { font-weight: 500; color: var(--muted); margin-left: 5px; font-size: 11px; }
+
+    /* 步进器 */
+    .add-dish-btn {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--ink); font-size: 12px; font-weight: 700;
+      cursor: pointer; flex-shrink: 0; font-family: inherit;
+    }
+    .add-dish-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .stepper {
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+      background: var(--primary-soft); border: 1px solid #f3b8b6; border-radius: 999px; padding: 3px 5px;
+    }
+    .step-btn {
+      width: 24px; height: 24px; border-radius: 50%; border: none;
+      background: #fff; color: var(--primary); font-size: 15px; font-weight: 800;
+      cursor: pointer; display: grid; place-items: center; line-height: 1;
+    }
+    .step-btn.plus { background: var(--primary); color: #fff; }
+    .step-qty { min-width: 16px; text-align: center; font-size: 13px; font-weight: 800; color: var(--primary-dark); }
+
+    /* 抽屉底部操作栏 */
+    .drawer-footer {
+      padding: 11px 15px calc(11px + var(--safe-bottom));
+      border-top: 1px solid var(--border); background: #fff;
+      display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+    }
+    .footer-main-row { display: flex; gap: 8px; }
+    .footer-main-row .btn { flex: 1; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+    .footer-sub { display: flex; gap: 6px; }
+    .footer-sub .btn { flex: 1; border-radius: 10px; font-size: 12px; padding: 7px 6px; }
+
+    .menu-order-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .order-summary { min-width: 0; }
+    .order-summary strong { font-size: 14px; color: var(--ink); display: block; }
+    .order-summary span { font-size: 11.5px; color: var(--muted); display: block; }
+
+    /* 自定义地图图标 */
+    .custom-pin {
+      width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+      display: flex; align-items: center; justify-content: center; border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,.28);
+    }
+    .custom-pin span { transform: rotate(45deg); font-size: 15px; line-height: 1; }
+    .pin-label {
+      position: absolute; left: 50%; top: -26px; transform: translateX(-50%);
+      background: rgba(28, 25, 23, .92); color: #fff; padding: 2px 7px; border-radius: 6px;
+      font-size: 11px; font-weight: 600; white-space: nowrap; pointer-events: none;
+    }
+
+    /* 弹窗 */
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(28, 25, 23, .62); z-index: 2000;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 460px; max-height: 88dvh; overflow-y: auto;
+      border-radius: 18px; padding: 18px; box-shadow: var(--shadow);
+    }
+    .modal h3 { font-size: 17px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .form-row { margin-bottom: 10px; }
+    .form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+    .form-row input, .form-row select, .form-row textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+      font-size: 14px; font-family: inherit; background: #fff; color: var(--ink);
+    }
+    .form-row textarea { min-height: 62px; resize: vertical; }
+    .coord-row { display: flex; gap: 8px; }
+
+    /* 极简「给店员看」大字日文点单卡 */
+    .order-card-modal {
+      background: #fff; width: 100%; max-width: 480px; max-height: 90dvh;
+      border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.35);
+      display: flex; flex-direction: column;
+    }
+    .oc-head {
+      background: var(--ink); color: #fff; padding: 18px 18px 16px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .oc-greeting { font-size: 19px; font-weight: 800; line-height: 1.45; }
+    .oc-close {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.12); color: #fff; font-size: 17px; cursor: pointer; flex-shrink: 0;
+    }
+    .oc-body {
+      padding: 8px 18px; overflow-y: auto; flex: 1;
+    }
+    .oc-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 15px 0; border-bottom: 1px solid var(--border);
+    }
+    .oc-item:last-child { border-bottom: none; }
+    .oc-names { min-width: 0; flex: 1; }
+    .oc-jp { font-size: 22px; font-weight: 800; color: var(--ink); line-height: 1.35; word-break: break-word; }
+    .oc-cn { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .oc-qty {
+      font-size: 22px; font-weight: 900; color: #fff; background: var(--primary);
+      padding: 6px 14px; border-radius: 12px; flex-shrink: 0;
+    }
+    .oc-foot {
+      padding: 14px 18px; background: var(--bg); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .oc-total { font-size: 16px; font-weight: 800; color: var(--ink); }
+
+    .wx-tip-box {
+      background: var(--good-bg); border: 1px solid var(--good-bd); color: var(--good-ink);
+      border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; margin-bottom: 12px;
+    }
+    .local-warn-box {
+      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.55; margin-bottom: 12px;
+      display: none;
+    }
+
+    /* 全屏实拍灯箱 */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 3000;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 82vh; border-radius: 10px; object-fit: contain; }
+    .lightbox p { color: #e7e5e4; margin-top: 10px; font-size: 13px; text-align: center; }
+
+    .toast {
+      position: fixed; bottom: calc(24px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+      background: rgba(28, 25, 23, .94); color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 13px; z-index: 4000; opacity: 0; pointer-events: none; transition: .2s; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    /* 手机端适配 */
+    @media (max-width: 820px) {
+      .app { flex-direction: column-reverse; }
+      .sidebar {
+        width: 100%; max-width: 100%; height: 43%; border-right: none;
+        border-top: 1px solid var(--border); border-radius: 18px 18px 0 0;
+        box-shadow: 0 -6px 20px rgba(0,0,0,.08);
+      }
+      .map-wrap { height: 57%; }
+      .drawer {
+        top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-width: 100%; height: 88dvh;
+        border-radius: 20px 20px 0 0; transform: translateY(110%);
+      }
+      .drawer.open { transform: translateY(0); }
+      .brand span { display: none; }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="sun" aria-hidden="true"></div>
-    <div class="kicker">日本旅行 · Travel Journal</div>
-    <h1>Nippon</h1>
-    <p>GitHub Pages 已部署成功，可随时替换此页面内容。</p>
-    <div class="status">Ready on GitHub Pages</div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon"><img src="./assets/icon.svg" alt="Nippon" /></div>
+      <div>
+        <h1 id="appTitle">Nippon 日本旅行地图</h1>
+        <span id="appSubtitle">翻译菜单 · 备选点单 · Google 导航</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-outline" id="openAddPlaceBtn">＋ 添地点</button>
+      <button class="btn btn-primary" id="openShareBtn">📤 分享行程</button>
+    </div>
+  </header>
+
+  <div class="offline-banner" id="offlineBanner">📡 当前处于离线模式，已缓存的地点与翻译菜单仍可正常查看</div>
+
+  <main class="app">
+    <aside class="sidebar">
+      <div class="city-bar" id="cityBar"></div>
+      <div class="filter-bar" id="filterBar">
+        <button class="chip active" data-cat="all">全部</button>
+        <button class="chip" data-cat="food">🍜 餐厅</button>
+        <button class="chip" data-cat="scenic">🏞️ 景点</button>
+        <button class="chip" data-cat="shop">🛍️ 购物</button>
+        <button class="chip" data-cat="hotel">🏨 住宿</button>
+        <button class="chip" data-cat="transit">🚉 交通</button>
+      </div>
+      <div class="place-list" id="placeList"></div>
+    </aside>
+
+    <section class="map-wrap">
+      <div id="map"></div>
+      <div class="map-tools">
+        <button class="tool-btn" id="layerBtn">🗾 日本详图</button>
+        <button class="tool-btn" id="fitAllBtn">🎯 查看全部</button>
+      </div>
+      <div class="pick-banner" id="pickBanner">
+        <span>📍 请在地图上点击选择地点位置</span>
+        <button class="btn btn-outline" style="padding:3px 10px;font-size:12px" id="cancelPickBtn">取消</button>
+      </div>
+
+      <!-- 地点详情抽屉 -->
+      <div class="drawer" id="detailDrawer">
+        <div class="drawer-compact-head" id="compactHead"></div>
+        <div class="gallery" id="detailGallery"></div>
+        <div class="drawer-tabs" id="drawerTabs"></div>
+        <div class="drawer-content" id="detailBody"></div>
+        <div class="drawer-footer" id="detailFooter"></div>
+      </div>
+    </section>
   </main>
+
+  <input type="file" id="quickPhotoInput" accept="image/*" style="display:none" />
+  <input type="file" id="menuImgFileInput" accept="image/*" style="display:none" />
+
+  <!-- 极简「给店员看」大字日文点单卡 -->
+  <div class="modal-mask" id="orderCardModal">
+    <div class="order-card-modal">
+      <div class="oc-head">
+        <div class="oc-greeting">すみません、<br />こちらをお願いします。</div>
+        <button class="oc-close" data-close-modal="orderCardModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="oc-body" id="orderCardBody"></div>
+      <div class="oc-foot">
+        <span class="oc-total" id="orderCardTotal">合計 0 品</span>
+        <button class="btn btn-dark" data-close-modal="orderCardModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 临时加菜弹窗 -->
+  <div class="modal-mask" id="addDishModal">
+    <div class="modal">
+      <h3>➕ 临时加一道备选菜 <button class="btn btn-outline" style="padding:4px 10px" data-close-modal="addDishModal">✕</button></h3>
+      <div class="form-row">
+        <label>中文菜名 *</label>
+        <input id="dCn" placeholder="例如：厚切牛舌" />
+      </div>
+      <div class="form-row">
+        <label>日文原名（选填，点单卡优先显示日文）</label>
+        <input id="dJp" placeholder="例如：厚切りタン塩" />
+      </div>
+      <div class="form-row">
+        <label>价格（日元 JPY，选填）</label>
+        <input id="dPrice" type="number" min="0" step="1" placeholder="例如：2400" />
+      </div>
+      <div class="form-row">
+        <label>简短备注（选填）</label>
+        <input id="dDesc" placeholder="例如：五分熟、少盐" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:10px" id="saveCustomDishBtn">加入备选清单</button>
+    </div>
+  </div>
+
+  <!-- 贴菜单图片链接弹窗 -->
+  <div class="modal-mask" id="menuImgUrlModal">
+    <div class="modal">
+      <h3>🔗 贴入菜单图片网址 <button class="btn btn-outline" style="padding:4px 10px" data-close-modal="menuImgUrlModal">✕</button></h3>
+      <div class="form-row">
+        <label>图片链接（https:// 或 ./images/...）*</label>
+        <input id="mImgUrl" placeholder="https://..." />
+      </div>
+      <div class="form-row">
+        <label>说明文字（选填）</label>
+        <input id="mImgCap" placeholder="例如：翻译菜单第 1 页" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:10px" id="saveMenuImgUrlBtn">添加到菜单原图</button>
+    </div>
+  </div>
+
+  <!-- 新增地点/餐厅弹窗 -->
+  <div class="modal-mask" id="addModal">
+    <div class="modal">
+      <h3>➕ 添加日本地点 / 餐厅 <button class="btn btn-outline" style="padding:4px 10px" data-close-modal="addModal">✕</button></h3>
+      <div class="form-row">
+        <label>中文名称 *</label>
+        <input id="fName" placeholder="例如：一兰拉面 涩谷店" />
+      </div>
+      <div class="form-row">
+        <label>日文原名（选填）</label>
+        <input id="fJpName" placeholder="例如：一蘭 渋谷店" />
+      </div>
+      <div class="coord-row">
+        <div class="form-row" style="flex:1">
+          <label>城市</label>
+          <input id="fCity" value="东京" placeholder="东京 / 京都 / 大阪" />
+        </div>
+        <div class="form-row" style="flex:1">
+          <label>分类</label>
+          <select id="fCat">
+            <option value="food">🍜 餐厅</option>
+            <option value="scenic">🏞️ 景点</option>
+            <option value="shop">🛍️ 购物</option>
+            <option value="hotel">🏨 住宿</option>
+            <option value="transit">🚉 交通</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>坐标（WGS-84 国际标准坐标）</label>
+        <div class="coord-row">
+          <input id="fLat" placeholder="纬度 如 35.661" />
+          <input id="fLng" placeholder="经度 如 139.701" />
+          <button class="btn btn-outline" type="button" id="startPickBtn">📍地图选点</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>地址 / 商圈</label>
+        <input id="fAddr" placeholder="例如：東京都渋谷区神南1-22-7" />
+      </div>
+      <div class="form-row">
+        <label>营业与支付简注（选填）</label>
+        <input id="fDining" placeholder="例如：10:00–23:00 · 可刷卡/西瓜卡 · 食券机" />
+      </div>
+      <div class="form-row">
+        <label>简介</label>
+        <textarea id="fDesc" placeholder="人均、特色或氛围简介"></textarea>
+      </div>
+      <div class="form-row">
+        <label>预设备选菜品（选填，每行一道，支持：中文名 | 日文名 | 日元价格）</label>
+        <textarea id="fMenuLines" placeholder="天然豚骨拉面 | 天然とんこつラーメン | 980&#10;半熟盐煮蛋 | 半熟塩ゆでたまご | 140"></textarea>
+      </div>
+      <div class="form-row">
+        <label>亮点（每行一条）</label>
+        <textarea id="fPros" placeholder="24小时营业，夜宵首选"></textarea>
+      </div>
+      <div class="form-row">
+        <label>避坑提醒（每行一条）</label>
+        <textarea id="fCons" placeholder="热门时段需排队"></textarea>
+      </div>
+      <div class="form-row">
+        <label>实拍图（贴图片网址或从相册选择）</label>
+        <input id="fImgUrl" placeholder="图片链接 https://...（选填）" style="margin-bottom:6px" />
+        <input type="file" id="fImgFile" accept="image/*" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:10px" id="saveCustomPlaceBtn">保存到地图</button>
+    </div>
+  </div>
+
+  <!-- 分享行程弹窗 -->
+  <div class="modal-mask" id="shareModal">
+    <div class="modal">
+      <h3>📤 分享日本行程 <button class="btn btn-outline" style="padding:4px 10px" data-close-modal="shareModal">✕</button></h3>
+      <div class="local-warn-box" id="localWarnBox">
+        ⚠️ 当前正在本地预览（file://），直接复制的链接别人无法打开；使用在线 GitHub Pages 网址即可直接分享给同行伙伴！
+      </div>
+      <div class="wx-tip-box">
+        💡 建议直接在手机浏览器或微信内打开线上网址，也可以点击「添加到主屏幕」，进地下室餐厅没信号时依然秒开翻译菜单。
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+        <button class="btn btn-primary" style="padding:10px" id="copyShareUrlBtn">🔗 复制地图分享链接</button>
+        <button class="btn btn-outline" style="padding:10px" id="copyShareTextBtn">💬 复制行程清单（含 Google Maps 导航）</button>
+      </div>
+      <textarea id="sharePreview" readonly style="width:100%;height:170px;font-size:12px;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg)"></textarea>
+    </div>
+  </div>
+
+  <!-- 全屏图片灯箱 -->
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="" />
+    <p id="lightboxCap"></p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DATA = window.NIPPON_DATA || { meta: {}, places: [] };
+    const META = DATA.meta || {};
+    const JPY_TO_CNY = typeof META.jpyToCny === 'number' ? META.jpyToCny : 0.048;
+
+    const STORAGE_KEY = 'nippon_trip_custom_places_v1';
+    const PHOTO_PATCH_KEY = 'nippon_trip_photo_patches_v1';
+    const MENU_IMG_PATCH_KEY = 'nippon_trip_menu_images_v1';
+    const MENU_SEL_KEY = 'nippon_trip_menu_selections_v1';
+
+    const isLocalFile = location.protocol === 'file:';
+
+    let places = [];
+    let currentCity = 'all';
+    let currentCat = 'all';
+    let selectedId = null;
+    let activeTab = 'info'; // 'info' | 'menu'
+    let activePeriodId = null;
+    let photoIdx = 0;
+    let pickMode = false;
+    let layerMode = 0;
+    let quickPhotoTargetId = null;
+    let menuImgTargetId = null;
+
+    if (META.title) {
+      document.getElementById('appTitle').textContent = META.title;
+      document.title = META.title;
+    }
+    if (META.subtitle) {
+      document.getElementById('appSubtitle').textContent = META.subtitle;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatJpy(n) {
+      const num = Number(n) || 0;
+      return '¥' + num.toLocaleString('en-US');
+    }
+
+    function formatCny(jpy) {
+      const val = (Number(jpy) || 0) * JPY_TO_CNY;
+      return '约￥' + (val >= 100 ? Math.round(val) : val.toFixed(1));
+    }
+
+    // 离线提示条
+    function syncOnlineState() {
+      const banner = document.getElementById('offlineBanner');
+      banner.classList.toggle('show', !navigator.onLine);
+    }
+    window.addEventListener('online', syncOnlineState);
+    window.addEventListener('offline', syncOnlineState);
+    syncOnlineState();
+
+    // 注册轻量 PWA Service Worker（仅在 http/https 下）
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // 初始化地图与 3 套免 Key 日本可用 WGS-84 底图
+    const map = L.map('map', { zoomControl: false, tap: false }).setView([35.682, 139.703], 13);
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '© OpenStreetMap'
+    });
+    const gsiPale = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+      minZoom: 5, maxZoom: 18, attribution: '© 国土地理院 (GSI)'
+    });
+    const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 18, attribution: '© Esri'
+    });
+
+    osmLayer.addTo(map);
+    const markersLayer = L.layerGroup().addTo(map);
+
+    function cycleTileLayer() {
+      const btn = document.getElementById('layerBtn');
+      map.removeLayer(osmLayer);
+      map.removeLayer(gsiPale);
+      map.removeLayer(esriSat);
+
+      layerMode = (layerMode + 1) % 3;
+      if (layerMode === 0) {
+        osmLayer.addTo(map);
+        btn.textContent = '🗾 日本详图';
+      } else if (layerMode === 1) {
+        gsiPale.addTo(map);
+        btn.textContent = '🗺️ 和风淡色';
+      } else {
+        esriSat.addTo(map);
+        btn.textContent = '🛰️ 卫星影像';
+      }
+    }
+
+    // 本地存储读写
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        showToast('本地存储空间不足');
+      }
+    }
+
+    function loadPlaces() {
+      const base = JSON.parse(JSON.stringify(DATA.places || []));
+      const photoPatches = readJson(PHOTO_PATCH_KEY, {});
+      base.forEach((p) => {
+        if (Array.isArray(photoPatches[p.id]) && photoPatches[p.id].length) {
+          p.photos = [...photoPatches[p.id], ...(p.photos || [])];
+        }
+      });
+
+      let custom = readJson(STORAGE_KEY, []);
+      if (!Array.isArray(custom)) custom = [];
+
+      try {
+        if (location.hash.startsWith('#share=')) {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(7)))));
+          if (Array.isArray(decoded)) {
+            decoded.forEach((item) => {
+              if (item && item.id && !custom.some((c) => c.id === item.id)) {
+                custom.push(item);
+              }
+            });
+          }
+        }
+      } catch (e) {}
+
+      places = [...base, ...custom];
+    }
+
+    function catMeta(cat) {
+      if (cat === 'food') return { label: '餐厅', cls: 'badge-food', color: '#c73e3a', icon: '🍜' };
+      if (cat === 'scenic') return { label: '景点', cls: 'badge-scenic', color: '#059669', icon: '🏞️' };
+      if (cat === 'shop') return { label: '购物', cls: 'badge-shop', color: '#db2777', icon: '🛍️' };
+      if (cat === 'hotel') return { label: '住宿', cls: 'badge-hotel', color: '#4f46e5', icon: '🏨' };
+      if (cat === 'transit') return { label: '交通', cls: 'badge-transit', color: '#0284c7', icon: '🚉' };
+      return { label: '地点', cls: 'badge-scenic', color: '#059669', icon: '📍' };
+    }
+
+    function hasMenu(p) {
+      return !!(p && (p.cat === 'food' || p.menu));
+    }
+
+    function getGoogleMapsUrl(p) {
+      return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=transit`;
+    }
+
+    function getAppleMapsUrl(p) {
+      return `https://maps.apple.com/?daddr=${p.lat},${p.lng}&q=${encodeURIComponent(p.jpName || p.name)}&dirflg=r`;
+    }
+
+    // 菜品选择状态管理（防回弹：显式记录 0）
+    function getAllSelections() {
+      return readJson(MENU_SEL_KEY, {});
+    }
+
+    function getPlaceSel(placeId) {
+      const all = getAllSelections();
+      const s = all[placeId] || {};
+      return {
+        quantities: (s.quantities && typeof s.quantities === 'object') ? s.quantities : {},
+        customItems: Array.isArray(s.customItems) ? s.customItems : []
+      };
+    }
+
+    function savePlaceSel(placeId, sel) {
+      const all = getAllSelections();
+      all[placeId] = sel;
+      writeJson(MENU_SEL_KEY, all);
+    }
+
+    function getItemQty(placeId, item) {
+      const sel = getPlaceSel(placeId);
+      if (Object.prototype.hasOwnProperty.call(sel.quantities, item.id)) {
+        return Math.max(0, Number(sel.quantities[item.id]) || 0);
+      }
+      return item.shortlist ? 1 : 0;
+    }
+
+    function setItemQty(placeId, itemId, nextQty, isCustomItem) {
+      const sel = getPlaceSel(placeId);
+      const q = Math.max(0, Math.min(99, Number(nextQty) || 0));
+      if (isCustomItem && q === 0) {
+        sel.customItems = sel.customItems.filter((c) => c.id !== itemId);
+        delete sel.quantities[itemId];
+      } else {
+        sel.quantities[itemId] = q;
+      }
+      savePlaceSel(placeId, sel);
+    }
+
+    function resetPlaceSel(placeId) {
+      const all = getAllSelections();
+      delete all[placeId];
+      writeJson(MENU_SEL_KEY, all);
+    }
+
+    function hasMenuModifications(placeId) {
+      const sel = getPlaceSel(placeId);
+      return Object.keys(sel.quantities).length > 0 || sel.customItems.length > 0;
+    }
+
+    // 汇总某个地点的全部菜单项（含预设 + 临时加菜）与已选备选清单
+    function getSelectedDishes(p) {
+      if (!p) return { items: [], totalQty: 0, totalJpy: 0 };
+      const sel = getPlaceSel(p.id);
+      const periods = (p.menu && Array.isArray(p.menu.periods)) ? p.menu.periods : [];
+      const multiPeriod = periods.length >= 2;
+      const items = [];
+
+      periods.forEach((per) => {
+        const shortTag = per.id === 'lunch' ? '午' : (per.id === 'dinner' ? '晚' : per.label);
+        (per.categories || []).forEach((cat) => {
+          (cat.items || []).forEach((item) => {
+            const qty = getItemQty(p.id, item);
+            if (qty > 0) {
+              items.push({
+                ...item,
+                qty,
+                isCustom: false,
+                periodTag: multiPeriod ? shortTag : ''
+              });
+            }
+          });
+        });
+      });
+
+      sel.customItems.forEach((c) => {
+        const qty = Object.prototype.hasOwnProperty.call(sel.quantities, c.id)
+          ? Math.max(0, Number(sel.quantities[c.id]) || 0)
+          : 1;
+        if (qty > 0) {
+          items.push({
+            ...c,
+            qty,
+            isCustom: true,
+            periodTag: '自添'
+          });
+        }
+      });
+
+      let totalQty = 0;
+      let totalJpy = 0;
+      items.forEach((it) => {
+        totalQty += it.qty;
+        totalJpy += (Number(it.price) || 0) * it.qty;
+      });
+
+      return { items, totalQty, totalJpy };
+    }
+
+    function getMenuImages(p) {
+      const baseImgs = (p.menu && Array.isArray(p.menu.images)) ? p.menu.images : [];
+      const patches = readJson(MENU_IMG_PATCH_KEY, {});
+      const userImgs = Array.isArray(patches[p.id]) ? patches[p.id] : [];
+      return [
+        ...baseImgs.map((img, i) => ({ ...img, isUser: false, keyIndex: i })),
+        ...userImgs.map((img, i) => ({ ...img, isUser: true, keyIndex: i }))
+      ];
+    }
+
+    // 城市与列表渲染
+    function getFilteredPlaces() {
+      return places.filter((p) => {
+        const cityOk = currentCity === 'all' || (p.city || '日本') === currentCity;
+        const catOk = currentCat === 'all' || p.cat === currentCat;
+        return cityOk && catOk;
+      });
+    }
+
+    function renderCityBar() {
+      const bar = document.getElementById('cityBar');
+      const cities = [...new Set(places.map((p) => p.city).filter(Boolean))];
+      if (cities.length <= 1) {
+        bar.classList.remove('show');
+        bar.innerHTML = '';
+        currentCity = 'all';
+        return;
+      }
+      if (currentCity !== 'all' && !cities.includes(currentCity)) currentCity = 'all';
+
+      bar.classList.add('show');
+      bar.innerHTML = [
+        `<button class="city-chip ${currentCity === 'all' ? 'active' : ''}" data-city="all">全部城市</button>`,
+        ...cities.map((c) => `<button class="city-chip ${currentCity === c ? 'active' : ''}" data-city="${escapeHtml(c)}">${escapeHtml(c)}</button>`)
+      ].join('');
+    }
+
+    function renderAll() {
+      renderCityBar();
+
+      const cityPlaces = currentCity === 'all' ? places : places.filter((p) => (p.city || '日本') === currentCity);
+      const allChip = document.querySelector('#filterBar [data-cat="all"]');
+      if (allChip) allChip.textContent = `全部 (${cityPlaces.length})`;
+
+      const filtered = getFilteredPlaces();
+      const listEl = document.getElementById('placeList');
+      listEl.innerHTML = '';
+      markersLayer.clearLayers();
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty-list">当前筛选下暂无地点<br/>可以切换分类，或点击右上角「＋ 添地点」新增。</div>';
+        return;
+      }
+
+      filtered.forEach((p) => {
+        const meta = catMeta(p.cat);
+        const firstPhoto = p.photos && p.photos.length ? p.photos[0] : null;
+        const selSummary = hasMenu(p) ? getSelectedDishes(p) : null;
+
+        const pills = [];
+        if (selSummary) {
+          const menuLabel = selSummary.totalQty > 0
+            ? `📖 菜单 · 已选 ${selSummary.totalQty} 份`
+            : '📖 含翻译菜单';
+          pills.push(`<span class="card-pill menu-pill">${menuLabel}</span>`);
+        }
+        (p.previewTags || []).slice(0, 3).forEach((t) => {
+          pills.push(`<span class="card-pill">${escapeHtml(t)}</span>`);
+        });
+
+        const card = document.createElement('div');
+        card.className = `place-card ${selectedId === p.id ? 'active' : ''}`;
+        card.dataset.placeId = p.id;
+
+        card.innerHTML = `
+          <div class="card-thumb">
+            ${firstPhoto
+              ? `<img src="${escapeHtml(firstPhoto.url)}" alt="${escapeHtml(p.name)}" loading="lazy" data-fallback-icon="${meta.icon}" />`
+              : `<span class="thumb-icon">${meta.icon}</span><span>${escapeHtml(meta.label)}</span>`}
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title-row">
+                <span class="card-title">${escapeHtml(p.name)}</span>
+                <span class="badge ${meta.cls}">${meta.label}</span>
+              </div>
+              <p class="card-desc">${escapeHtml(p.summary || p.address)}</p>
+              ${pills.length ? `<div class="card-pills">${pills.join('')}</div>` : ''}
+            </div>
+            <div class="card-foot">
+              <span>${escapeHtml([p.city, p.area].filter(Boolean).join(' · ') || '日本')}</span>
+              <a class="mini-nav" href="${getGoogleMapsUrl(p)}" target="_blank" rel="noopener">🧭 Google 导航</a>
+            </div>
+          </div>
+        `;
+        listEl.appendChild(card);
+
+        const shortLabel = p.name.replace(/（.*?）/g, '');
+        const divIcon = L.divIcon({
+          className: '',
+          html: `<div style="position:relative">
+                   <div class="pin-label">${escapeHtml(shortLabel)}</div>
+                   <div class="custom-pin" style="background:${meta.color}"><span>${meta.icon}</span></div>
+                 </div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 34]
+        });
+        const marker = L.marker([p.lat, p.lng], { icon: divIcon }).addTo(markersLayer);
+        marker.on('click', () => selectPlace(p.id, false, 'info'));
+      });
+    }
+
+    function fitMarkers(list) {
+      const pts = (list || places).map((p) => [p.lat, p.lng]);
+      if (!pts.length) return;
+      if (pts.length === 1) {
+        map.setView(pts[0], 15);
+      } else {
+        map.fitBounds(pts, { padding: [55, 55], maxZoom: 14 });
+      }
+    }
+
+    function selectPlace(id, fly, tabOverride) {
+      const p = places.find((x) => x.id === id);
+      if (!p) return;
+
+      const isNewPlace = selectedId !== id;
+      selectedId = id;
+      if (isNewPlace) {
+        photoIdx = 0;
+        const periods = (p.menu && Array.isArray(p.menu.periods)) ? p.menu.periods : [];
+        activePeriodId = periods.length ? periods[0].id : null;
+      }
+
+      if (tabOverride) {
+        activeTab = hasMenu(p) ? tabOverride : 'info';
+      } else if (!hasMenu(p)) {
+        activeTab = 'info';
+      }
+
+      renderAll();
+      if (fly) map.flyTo([p.lat, p.lng], 15, { duration: 0.55 });
+
+      renderDrawer();
+      document.getElementById('detailDrawer').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('detailDrawer').classList.remove('open');
+    }
+
+    function renderDrawer() {
+      const p = places.find((x) => x.id === selectedId);
+      if (!p) return;
+
+      const drawer = document.getElementById('detailDrawer');
+      const menuEnabled = hasMenu(p);
+      if (!menuEnabled) activeTab = 'info';
+
+      drawer.classList.toggle('menu-mode', menuEnabled && activeTab === 'menu');
+
+      // 紧凑吸顶标题条
+      document.getElementById('compactHead').innerHTML = `
+        <div class="compact-title">
+          <h2>${escapeHtml(p.name)}</h2>
+          <span>${escapeHtml(p.jpName || p.address || '')}</span>
+        </div>
+        <button class="close-circle" data-action="close-drawer" aria-label="关闭">✕</button>
+      `;
+
+      renderGallery(p);
+      renderDrawerTabs(p);
+
+      if (activeTab === 'menu' && menuEnabled) {
+        renderMenuTab(p);
+        renderMenuFooter(p);
+      } else {
+        renderInfoTab(p);
+        renderInfoFooter(p);
+      }
+    }
+
+    function renderDrawerTabs(p) {
+      const tabsEl = document.getElementById('drawerTabs');
+      if (!hasMenu(p)) {
+        tabsEl.classList.remove('show');
+        tabsEl.innerHTML = '';
+        return;
+      }
+      const { totalQty } = getSelectedDishes(p);
+      tabsEl.classList.add('show');
+      tabsEl.innerHTML = `
+        <button class="d-tab ${activeTab === 'info' ? 'active' : ''}" data-tab="info">📋 攻略简介</button>
+        <button class="d-tab ${activeTab === 'menu' ? 'active' : ''}" data-tab="menu">
+          📖 翻译菜单
+          ${totalQty > 0 ? `<span class="tab-count">${totalQty}</span>` : ''}
+        </button>
+      `;
+    }
+
+    function renderGallery(p) {
+      const box = document.getElementById('detailGallery');
+      const photos = p.photos || [];
+      const closeBtn = `<button class="gallery-close" data-action="close-drawer" aria-label="关闭">✕</button>`;
+
+      if (!photos.length) {
+        box.innerHTML = `
+          ${closeBtn}
+          <div class="gallery-placeholder">
+            <div style="font-size:32px">${catMeta(p.cat).icon}</div>
+            <strong style="font-size:14px">${escapeHtml(p.name)} · 实拍图待补充</strong>
+            <p>${escapeHtml(p.photoHint || '支持从手机相册选择实拍图，贴上后即直接展示。')}</p>
+            <div style="display:flex;gap:8px;margin-top:4px">
+              <button class="btn btn-primary" style="font-size:12px;padding:6px 12px" data-action="quick-photo" data-place-id="${escapeHtml(p.id)}">📷 相册贴实拍</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const cur = photos[photoIdx % photos.length];
+      const safeCap = escapeHtml(cur.caption || p.name);
+      box.innerHTML = `
+        ${closeBtn}
+        <img id="mainPhotoImg" src="${escapeHtml(cur.url)}" alt="${safeCap}" data-action="open-lightbox" data-cap="${safeCap}" />
+        ${photos.length > 1 ? `
+          <button class="gallery-nav gallery-prev" data-action="step-photo" data-delta="-1">‹</button>
+          <button class="gallery-nav gallery-next" data-action="step-photo" data-delta="1">›</button>
+        ` : ''}
+        <div class="gallery-caption">
+          <span>${safeCap} (${(photoIdx % photos.length) + 1}/${photos.length})</span>
+          <button class="photo-upload-chip" data-action="quick-photo" data-place-id="${escapeHtml(p.id)}">＋ 贴实拍图</button>
+        </div>
+      `;
+    }
+
+    function renderDiningInfoHtml(p) {
+      const d = p.diningInfo;
+      if (!d) return '';
+      let payClass = 'pay-card';
+      if (d.paymentType === 'cash') payClass = 'pay-cash';
+      else if (d.paymentType === 'cashless') payClass = 'pay-cashless';
+
+      return `
+        <div class="quick-info-card">
+          <div class="qi-grid">
+            ${d.hours ? `<div class="qi-row"><span class="qi-label">🕒 营业时间</span><span class="qi-val">${escapeHtml(d.hours)}</span></div>` : ''}
+            ${d.payment ? `<div class="qi-row"><span class="qi-label">💳 支付方式</span><span class="qi-val"><span class="pay-pill ${payClass}">${escapeHtml(d.payment)}</span></span></div>` : ''}
+            ${d.ordering ? `<div class="qi-row"><span class="qi-label">🧾 点单方式</span><span class="qi-val">${escapeHtml(d.ordering)}</span></div>` : ''}
+            ${d.reservation ? `
+              <div class="qi-row">
+                <span class="qi-label">📅 预约提醒</span>
+                <span class="qi-val">${escapeHtml(d.reservation)}${d.reserveUrl ? `<a class="reserve-link" href="${escapeHtml(d.reserveUrl)}" target="_blank" rel="noopener">🔗 预约</a>` : ''}</span>
+              </div>
+            ` : ''}
+            ${d.budget ? `<div class="qi-row"><span class="qi-label">💴 人均预算</span><span class="qi-val">${escapeHtml(d.budget)}</span></div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInfoTab(p) {
+      const meta = catMeta(p.cat);
+      document.getElementById('detailBody').innerHTML = `
+        <div class="drawer-header">
+          <h2>${escapeHtml(p.name)}</h2>
+          ${p.jpName ? `<div class="drawer-jp-sub">${escapeHtml(p.jpName)}</div>` : ''}
+          <div class="drawer-meta">
+            <span class="badge ${meta.cls}">${meta.icon} ${meta.label}</span>
+            <span>📍 ${escapeHtml(p.address || '')}</span>
+          </div>
+        </div>
+
+        ${renderDiningInfoHtml(p)}
+
+        <div class="section-box">
+          <div class="section-title">📌 简介</div>
+          <p>${escapeHtml(p.summary || '暂无简介')}</p>
+        </div>
+
+        ${p.pros && p.pros.length ? `
+          <div class="section-box good">
+            <div class="section-title">✨ 真实亮点</div>
+            <ul>${p.pros.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          </div>
+        ` : ''}
+
+        ${p.cons && p.cons.length ? `
+          <div class="section-box pit">
+            <div class="section-title">⚠️ 避坑提醒</div>
+            <ul>${p.cons.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderInfoFooter(p) {
+      const isCustom = !DATA.places.some((d) => d.id === p.id);
+      const copyTarget = p.jpName ? `${p.jpName} ${p.address}` : `${p.name} ${p.address}`;
+      const mainRowHtml = hasMenu(p)
+        ? `
+          <button class="btn btn-primary" data-action="switch-tab" data-tab="menu">📖 打开翻译菜单</button>
+          <a class="btn btn-nav" href="${getGoogleMapsUrl(p)}" target="_blank" rel="noopener">🧭 Google 导航</a>
+        `
+        : `<a class="btn btn-nav" href="${getGoogleMapsUrl(p)}" target="_blank" rel="noopener">🧭 一键打开 Google Maps 导航</a>`;
+
+      document.getElementById('detailFooter').innerHTML = `
+        <div class="footer-main-row">${mainRowHtml}</div>
+        <div class="footer-sub">
+          <a class="btn btn-outline" href="${getAppleMapsUrl(p)}" target="_blank" rel="noopener">🍎 Apple 地图</a>
+          <button class="btn btn-outline" data-action="copy-addr" data-copy="${escapeHtml(copyTarget)}">📋 复制地址</button>
+          <button class="btn btn-outline" data-action="quick-photo" data-place-id="${escapeHtml(p.id)}">📷 贴实拍图</button>
+          ${isCustom
+            ? `<button class="btn btn-outline" style="color:#dc2626" data-action="delete-place" data-place-id="${escapeHtml(p.id)}">🗑️ 删除</button>`
+            : (p.reviewLink ? `<a class="btn btn-outline" href="${escapeHtml(p.reviewLink)}" target="_blank" rel="noopener">⭐ 详情</a>` : '')}
+        </div>
+      `;
+    }
+
+    function renderMenuTab(p) {
+      const menu = p.menu || { periods: [], images: [] };
+      const periods = Array.isArray(menu.periods) ? menu.periods : [];
+      if (periods.length && !periods.some((per) => per.id === activePeriodId)) {
+        activePeriodId = periods[0].id;
+      }
+
+      const currentPeriod = periods.find((per) => per.id === activePeriodId) || periods[0] || null;
+      const menuImages = getMenuImages(p);
+      const { items: selectedItems } = getSelectedDishes(p);
+      const modified = hasMenuModifications(p.id);
+
+      // 1. 到店速查条 + 点单小贴士
+      const quickHtml = renderDiningInfoHtml(p);
+      const noteHtml = menu.note ? `<div class="menu-note-box">💡 ${escapeHtml(menu.note)}</div>` : '';
+
+      // 2. 翻译菜单原图条
+      const imgsHtml = `
+        <div class="section-box">
+          <div class="section-title">
+            <span>📷 菜单原图 / 翻译图</span>
+            <div style="display:flex;gap:5px">
+              <button class="mini-action-btn" data-action="upload-menu-img" data-place-id="${escapeHtml(p.id)}">＋ 相册传图</button>
+              <button class="mini-action-btn" data-action="open-menu-img-url" data-place-id="${escapeHtml(p.id)}">🔗 贴图链</button>
+            </div>
+          </div>
+          ${menuImages.length ? `
+            <div class="menu-img-strip">
+              ${menuImages.map((img) => `
+                <div class="menu-img-thumb">
+                  <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.caption || '菜单原图')}" data-action="open-lightbox" data-cap="${escapeHtml(img.caption || '菜单翻译图')}" />
+                  ${img.isUser ? `<button class="menu-img-del" data-action="del-menu-img" data-place-id="${escapeHtml(p.id)}" data-idx="${img.keyIndex}" title="移除">✕</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          ` : `<p style="font-size:12px;color:var(--muted)">暂未放入菜单图片，后续拍好/翻译好菜单图可直接贴在这里放大对照。</p>`}
+        </div>
+      `;
+
+      // 3. ⭐ 备选 / 想吃清单（置顶区）
+      const shortlistHtml = `
+        <div class="shortlist-box">
+          <div class="shortlist-head">
+            <h3>⭐ 备选 / 想吃清单 (${selectedItems.length})</h3>
+            <div class="shortlist-actions">
+              <button class="mini-action-btn" data-action="open-add-dish">＋ 临时加菜</button>
+              ${modified ? `<button class="mini-action-btn" data-action="reset-sel">↺ 恢复默认</button>` : ''}
+            </div>
+          </div>
+          ${selectedItems.length ? selectedItems.map((it) => `
+            <div class="shortlist-row">
+              <div class="sl-info">
+                <div class="sl-cn">
+                  <span>${escapeHtml(it.cn)}</span>
+                  ${it.periodTag ? `<span class="period-mini">${escapeHtml(it.periodTag)}</span>` : ''}
+                </div>
+                ${it.jp ? `<div class="sl-jp">${escapeHtml(it.jp)}</div>` : ''}
+                <div class="sl-price">${it.price ? `${formatJpy(it.price)}（${formatCny(it.price)}）` : '未标价'}</div>
+              </div>
+              <div class="stepper">
+                <button class="step-btn" data-action="step-qty" data-item-id="${escapeHtml(it.id)}" data-delta="-1" data-custom="${it.isCustom ? '1' : '0'}">−</button>
+                <span class="step-qty">${it.qty}</span>
+                <button class="step-btn plus" data-action="step-qty" data-item-id="${escapeHtml(it.id)}" data-delta="1" data-custom="${it.isCustom ? '1' : '0'}">+</button>
+              </div>
+            </div>
+          `).join('') : `
+            <div class="shortlist-empty">还没有勾选备选菜品，点击下方菜单右侧「＋ 选入」或右上角「＋ 临时加菜」。</div>
+          `}
+        </div>
+      `;
+
+      // 4. 午市 / 晚市切换条（仅 2 个及以上时段时显示）
+      const periodBarHtml = periods.length >= 2 ? `
+        <div class="period-bar">
+          ${periods.map((per) => `
+            <button class="period-btn ${per.id === currentPeriod.id ? 'active' : ''}" data-action="switch-period" data-period-id="${escapeHtml(per.id)}">
+              ${escapeHtml(per.label)}
+              ${per.timeHint ? `<small>${escapeHtml(per.timeHint)}</small>` : ''}
+            </button>
+          `).join('')}
+        </div>
+      ` : '';
+
+      // 5. 完整中/日双语分类菜单
+      let categoriesHtml = '';
+      if (currentPeriod && Array.isArray(currentPeriod.categories) && currentPeriod.categories.length) {
+        categoriesHtml = currentPeriod.categories.map((cat) => `
+          <div class="menu-cat-block">
+            <div class="menu-cat-title">${escapeHtml(cat.name)}</div>
+            ${(cat.items || []).map((item) => {
+              const qty = getItemQty(p.id, item);
+              return `
+                <div class="dish-card ${qty > 0 ? 'selected' : ''}">
+                  <div class="dish-main">
+                    <div class="dish-cn-row">
+                      <span class="dish-cn">${escapeHtml(item.cn)}</span>
+                      ${item.shortlist ? '<span class="dish-tag preset">备选</span>' : ''}
+                      ${(item.tags || []).map((t) => `<span class="dish-tag">${escapeHtml(t)}</span>`).join('')}
+                    </div>
+                    ${item.jp ? `<div class="dish-jp">${escapeHtml(item.jp)}</div>` : ''}
+                    ${item.desc ? `<div class="dish-desc">${escapeHtml(item.desc)}</div>` : ''}
+                    <div class="dish-price-row">
+                      ${item.price ? `${formatJpy(item.price)}<span>${formatCny(item.price)}</span>` : '<span>未标价</span>'}
+                    </div>
+                  </div>
+                  ${qty > 0 ? `
+                    <div class="stepper">
+                      <button class="step-btn" data-action="step-qty" data-item-id="${escapeHtml(item.id)}" data-delta="-1" data-custom="0">−</button>
+                      <span class="step-qty">${qty}</span>
+                      <button class="step-btn plus" data-action="step-qty" data-item-id="${escapeHtml(item.id)}" data-delta="1" data-custom="0">+</button>
+                    </div>
+                  ` : `
+                    <button class="add-dish-btn" data-action="step-qty" data-item-id="${escapeHtml(item.id)}" data-delta="1" data-custom="0">＋ 选入</button>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `).join('');
+      } else {
+        categoriesHtml = `
+          <div class="section-box">
+            <p>这家餐厅暂未录入完整分类菜单，可以先用上方「＋ 临时加菜」记录想吃的菜品。</p>
+          </div>
+        `;
+      }
+
+      document.getElementById('detailBody').innerHTML = `
+        ${quickHtml}
+        ${noteHtml}
+        ${imgsHtml}
+        ${shortlistHtml}
+        ${periodBarHtml}
+        ${categoriesHtml}
+      `;
+    }
+
+    function renderMenuFooter(p) {
+      const { totalQty, totalJpy } = getSelectedDishes(p);
+      document.getElementById('detailFooter').innerHTML = `
+        <div class="menu-order-bar">
+          <div class="order-summary">
+            <strong>${totalQty > 0 ? `已选 ${totalQty} 份 · ${formatJpy(totalJpy)}` : '暂未选择菜品'}</strong>
+            <span>${totalQty > 0 ? (totalJpy > 0 ? `${formatCny(totalJpy)}（参考汇率 ${JPY_TO_CNY}）` : '已备好待点清单') : '先勾选菜品即可生成点单卡'}</span>
+          </div>
+          <button class="btn btn-primary" style="padding:10px 16px;border-radius:12px" data-action="open-order-card" ${totalQty === 0 ? 'disabled' : ''}>
+            🗣️ 给店员看
+          </button>
+        </div>
+      `;
+    }
+
+    // 打开极简「给店员看」大字日文点单卡
+    function openOrderCard() {
+      const p = places.find((x) => x.id === selectedId);
+      if (!p) return;
+      const { items, totalQty } = getSelectedDishes(p);
+      if (!items.length) return showToast('请先选择菜品');
+
+      document.getElementById('orderCardBody').innerHTML = items.map((it) => `
+        <div class="oc-item">
+          <div class="oc-names">
+            <div class="oc-jp">${escapeHtml(it.jp || it.cn)}</div>
+            ${it.jp ? `<div class="oc-cn">${escapeHtml(it.cn)}</div>` : ''}
+          </div>
+          <div class="oc-qty">× ${it.qty}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('orderCardTotal').textContent = `合計 ${totalQty} 品`;
+      document.getElementById('orderCardModal').classList.add('open');
+    }
+
+    // 临时加菜
+    function saveCustomDish() {
+      const p = places.find((x) => x.id === selectedId);
+      if (!p) return;
+      const cn = document.getElementById('dCn').value.trim();
+      const jp = document.getElementById('dJp').value.trim();
+      const priceVal = parseInt(document.getElementById('dPrice').value, 10);
+      const desc = document.getElementById('dDesc').value.trim();
+
+      if (!cn) return showToast('请先填写中文菜名');
+
+      const dishId = 'custom_dish_' + Date.now();
+      const sel = getPlaceSel(p.id);
+      sel.customItems.push({
+        id: dishId,
+        cn,
+        jp,
+        price: Number.isFinite(priceVal) && priceVal > 0 ? priceVal : 0,
+        desc
+      });
+      sel.quantities[dishId] = 1;
+      savePlaceSel(p.id, sel);
+
+      document.getElementById('dCn').value = '';
+      document.getElementById('dJp').value = '';
+      document.getElementById('dPrice').value = '';
+      document.getElementById('dDesc').value = '';
+      closeModal('addDishModal');
+      renderAll();
+      renderDrawer();
+      showToast('已加入备选清单');
+    }
+
+    // 图片压缩与上传
+    function compressImage(file, cb) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 1100;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function attachPhotoToPlace(placeId, url, caption) {
+      const p = places.find((x) => x.id === placeId);
+      if (!p) return;
+      const photoObj = { url, caption };
+      p.photos = [photoObj, ...(p.photos || [])];
+
+      if (DATA.places.some((d) => d.id === placeId)) {
+        const patches = readJson(PHOTO_PATCH_KEY, {});
+        patches[placeId] = [photoObj, ...(patches[placeId] || [])];
+        writeJson(PHOTO_PATCH_KEY, patches);
+      } else {
+        const custom = readJson(STORAGE_KEY, []);
+        const idx = custom.findIndex((c) => c.id === placeId);
+        if (idx > -1) {
+          custom[idx].photos = p.photos;
+          writeJson(STORAGE_KEY, custom);
+        }
+      }
+      photoIdx = 0;
+      renderAll();
+      renderDrawer();
+      showToast('实拍图已贴上！');
+    }
+
+    function attachMenuImg(placeId, url, caption) {
+      const patches = readJson(MENU_IMG_PATCH_KEY, {});
+      if (!Array.isArray(patches[placeId])) patches[placeId] = [];
+      patches[placeId].push({ url, caption: caption || '菜单翻译图' });
+      writeJson(MENU_IMG_PATCH_KEY, patches);
+      renderDrawer();
+      showToast('已添加菜单原图');
+    }
+
+    function deleteMenuImg(placeId, idx) {
+      const patches = readJson(MENU_IMG_PATCH_KEY, {});
+      if (!Array.isArray(patches[placeId])) return;
+      patches[placeId].splice(idx, 1);
+      writeJson(MENU_IMG_PATCH_KEY, patches);
+      renderDrawer();
+      showToast('已移除该菜单图');
+    }
+
+    // 轮播触摸滑动
+    let touchStartX = 0;
+    const galleryEl = document.getElementById('detailGallery');
+    galleryEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    galleryEl.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 40) stepPhoto(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    function stepPhoto(delta) {
+      const p = places.find((x) => x.id === selectedId);
+      if (!p || !p.photos || !p.photos.length) return;
+      photoIdx = (photoIdx + delta + p.photos.length) % p.photos.length;
+      renderGallery(p);
+    }
+
+    function openLightbox(url, cap) {
+      document.getElementById('lightboxImg').src = url;
+      document.getElementById('lightboxCap').textContent = (cap || '') + '（轻点任意处关闭）';
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    // 地图选点与新增地点
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function startPickMode() {
+      closeModal('addModal');
+      pickMode = true;
+      document.getElementById('pickBanner').style.display = 'flex';
+      map.getContainer().style.cursor = 'crosshair';
+    }
+    function cancelPickMode() {
+      pickMode = false;
+      document.getElementById('pickBanner').style.display = 'none';
+      map.getContainer().style.cursor = '';
+    }
+    map.on('click', (e) => {
+      if (!pickMode) return;
+      document.getElementById('fLat').value = e.latlng.lat.toFixed(5);
+      document.getElementById('fLng').value = e.latlng.lng.toFixed(5);
+      cancelPickMode();
+      document.getElementById('addModal').classList.add('open');
+      showToast('已拾取地图坐标');
+    });
+
+    function parseMenuLines(raw) {
+      const lines = raw.split('\n').map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) return null;
+      const items = lines.map((line, i) => {
+        const parts = line.split(/[|｜]/).map((s) => s.trim());
+        const cn = parts[0] || line;
+        const jp = parts[1] || '';
+        const price = parseInt(parts[2], 10) || 0;
+        return {
+          id: 'u_dish_' + Date.now() + '_' + i,
+          cn,
+          jp,
+          price,
+          desc: '',
+          tags: [],
+          shortlist: true
+        };
+      });
+      return {
+        note: '',
+        images: [],
+        periods: [{
+          id: 'allday',
+          label: '菜单',
+          timeHint: '',
+          categories: [{ name: '⭐ 菜品清单', items }]
+        }]
+      };
+    }
+
+    function saveCustomPlace() {
+      const name = document.getElementById('fName').value.trim();
+      const lat = parseFloat(document.getElementById('fLat').value) || 35.6812;
+      const lng = parseFloat(document.getElementById('fLng').value) || 139.7671;
+      if (!name) return showToast('请先填写中文名称');
+
+      const diningText = document.getElementById('fDining').value.trim();
+      const menuObj = parseMenuLines(document.getElementById('fMenuLines').value);
+
+      const finish = (photoUrl) => {
+        const newPlace = {
+          id: 'custom_' + Date.now(),
+          city: document.getElementById('fCity').value.trim() || '东京',
+          name,
+          jpName: document.getElementById('fJpName').value.trim(),
+          cat: document.getElementById('fCat').value,
+          area: '自添收藏',
+          address: document.getElementById('fAddr').value.trim() || '日本',
+          lat,
+          lng,
+          summary: document.getElementById('fDesc').value.trim() || '自定义日本收藏地点',
+          pros: document.getElementById('fPros').value.split('\n').map((s) => s.trim()).filter(Boolean),
+          cons: document.getElementById('fCons').value.split('\n').map((s) => s.trim()).filter(Boolean),
+          photos: photoUrl ? [{ url: photoUrl, caption: '实拍图' }] : [],
+          diningInfo: diningText ? { hours: diningText } : undefined,
+          menu: menuObj || undefined
+        };
+
+        const custom = readJson(STORAGE_KEY, []);
+        custom.push(newPlace);
+        writeJson(STORAGE_KEY, custom);
+
+        places.push(newPlace);
+        closeModal('addModal');
+        renderAll();
+        selectPlace(newPlace.id, true, newPlace.menu ? 'menu' : 'info');
+        showToast('已添加到 Nippon 地图！');
+      };
+
+      const file = document.getElementById('fImgFile').files[0];
+      const urlInput = document.getElementById('fImgUrl').value.trim();
+      if (file) compressImage(file, finish);
+      else finish(urlInput);
+    }
+
+    function deleteCustomPlace(id) {
+      const custom = readJson(STORAGE_KEY, []).filter((c) => c.id !== id);
+      writeJson(STORAGE_KEY, custom);
+      places = places.filter((p) => p.id !== id);
+      closeDrawer();
+      renderAll();
+      showToast('已删除该地点');
+    }
+
+    // 分享行程
+    function buildShareUrl() {
+      const custom = readJson(STORAGE_KEY, []).map((c) => ({
+        ...c,
+        photos: (c.photos || []).filter((ph) => !String(ph.url || '').startsWith('data:'))
+      }));
+      const base = location.href.split('#')[0];
+      return custom.length
+        ? `${base}#share=${btoa(unescape(encodeURIComponent(JSON.stringify(custom))))}`
+        : base;
+    }
+
+    function buildShareText() {
+      const lines = ['🇯🇵【Nippon 日本旅行地图行程单】'];
+      if (!isLocalFile) lines.push(`📍 交互地图直达：${buildShareUrl()}`);
+      lines.push('');
+      places.forEach((p, idx) => {
+        lines.push(`${idx + 1}. ${catMeta(p.cat).icon} ${p.name}${p.city ? `（${p.city}）` : ''}`);
+        if (p.diningInfo && p.diningInfo.hours) lines.push(`   🕒 营业：${p.diningInfo.hours}`);
+        if (hasMenu(p)) {
+          const { items } = getSelectedDishes(p);
+          if (items.length) {
+            lines.push(`   ⭐ 备选菜：${items.map((i) => `${i.cn}×${i.qty}`).join('、')}`);
+          }
+        }
+        lines.push(`   🧭 Google 导航：${getGoogleMapsUrl(p)}\n`);
+      });
+      return lines.join('\n');
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (e) {
+        showToast('请长按文本框全选复制');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // 事件绑定
+    document.getElementById('cityBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.city-chip');
+      if (!btn) return;
+      currentCity = btn.dataset.city;
+      renderAll();
+      fitMarkers(getFilteredPlaces());
+    });
+
+    document.getElementById('filterBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      document.querySelectorAll('#filterBar .chip').forEach((c) => c.classList.remove('active'));
+      btn.classList.add('active');
+      currentCat = btn.dataset.cat;
+      renderAll();
+    });
+
+    document.getElementById('placeList').addEventListener('click', (e) => {
+      if (e.target.closest('.mini-nav')) return;
+      const card = e.target.closest('.place-card');
+      if (!card) return;
+      selectPlace(card.dataset.placeId, true, 'info');
+    });
+
+    document.getElementById('placeList').addEventListener('error', (e) => {
+      if (e.target.tagName === 'IMG' && e.target.dataset.fallbackIcon) {
+        e.target.parentElement.innerHTML = `<span class="thumb-icon">${e.target.dataset.fallbackIcon}</span>`;
+      }
+    }, true);
+
+    document.getElementById('drawerTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.d-tab');
+      if (!btn) return;
+      activeTab = btn.dataset.tab;
+      renderDrawer();
+    });
+
+    document.getElementById('detailDrawer').addEventListener('click', (e) => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const action = el.dataset.action;
+
+      if (action === 'close-drawer') return closeDrawer();
+      if (action === 'step-photo') return stepPhoto(parseInt(el.dataset.delta, 10) || 1);
+      if (action === 'open-lightbox') return openLightbox(el.src, el.dataset.cap || '');
+      if (action === 'switch-tab') {
+        activeTab = el.dataset.tab || 'menu';
+        return renderDrawer();
+      }
+      if (action === 'switch-period') {
+        activePeriodId = el.dataset.periodId;
+        return renderDrawer();
+      }
+      if (action === 'step-qty') {
+        const p = places.find((x) => x.id === selectedId);
+        if (!p) return;
+        const itemId = el.dataset.itemId;
+        const delta = parseInt(el.dataset.delta, 10) || 0;
+        const isCustomItem = el.dataset.custom === '1';
+        const sel = getPlaceSel(p.id);
+        let cur = 0;
+        if (isCustomItem) {
+          cur = Object.prototype.hasOwnProperty.call(sel.quantities, itemId) ? sel.quantities[itemId] : 1;
+        } else {
+          // 在菜单中找到原项读取当前数量
+          let found = null;
+          ((p.menu && p.menu.periods) || []).forEach((per) => {
+            (per.categories || []).forEach((c) => {
+              (c.items || []).forEach((it) => { if (it.id === itemId) found = it; });
+            });
+          });
+          cur = found ? getItemQty(p.id, found) : 0;
+        }
+        setItemQty(p.id, itemId, cur + delta, isCustomItem);
+        renderAll();
+        renderDrawer();
+        return;
+      }
+      if (action === 'open-add-dish') {
+        document.getElementById('addDishModal').classList.add('open');
+        return;
+      }
+      if (action === 'reset-sel') {
+        if (!selectedId) return;
+        resetPlaceSel(selectedId);
+        renderAll();
+        renderDrawer();
+        return showToast('已恢复默认备选菜单');
+      }
+      if (action === 'open-order-card') return openOrderCard();
+      if (action === 'copy-addr') {
+        return copyText(el.dataset.copy || '', '已复制地址，可直接粘贴导航或打车！');
+      }
+      if (action === 'quick-photo') {
+        quickPhotoTargetId = el.dataset.placeId;
+        document.getElementById('quickPhotoInput').value = '';
+        document.getElementById('quickPhotoInput').click();
+        return;
+      }
+      if (action === 'upload-menu-img') {
+        menuImgTargetId = el.dataset.placeId;
+        document.getElementById('menuImgFileInput').value = '';
+        document.getElementById('menuImgFileInput').click();
+        return;
+      }
+      if (action === 'open-menu-img-url') {
+        menuImgTargetId = el.dataset.placeId;
+        document.getElementById('mImgUrl').value = '';
+        document.getElementById('mImgCap').value = '';
+        document.getElementById('menuImgUrlModal').classList.add('open');
+        return;
+      }
+      if (action === 'del-menu-img') {
+        return deleteMenuImg(el.dataset.placeId, parseInt(el.dataset.idx, 10));
+      }
+      if (action === 'delete-place') {
+        return deleteCustomPlace(el.dataset.placeId);
+      }
+    });
+
+    document.getElementById('quickPhotoInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file || !quickPhotoTargetId) return;
+      compressImage(file, (dataUrl) => attachPhotoToPlace(quickPhotoTargetId, dataUrl, '实拍图'));
+    });
+
+    document.getElementById('menuImgFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file || !menuImgTargetId) return;
+      compressImage(file, (dataUrl) => attachMenuImg(menuImgTargetId, dataUrl, '菜单翻译图'));
+    });
+
+    document.getElementById('saveMenuImgUrlBtn').addEventListener('click', () => {
+      const url = document.getElementById('mImgUrl').value.trim();
+      const cap = document.getElementById('mImgCap').value.trim();
+      if (!url) return showToast('请填写图片链接');
+      if (menuImgTargetId) attachMenuImg(menuImgTargetId, url, cap || '菜单翻译图');
+      closeModal('menuImgUrlModal');
+    });
+
+    document.getElementById('saveCustomDishBtn').addEventListener('click', saveCustomDish);
+    document.getElementById('saveCustomPlaceBtn').addEventListener('click', saveCustomPlace);
+    document.getElementById('layerBtn').addEventListener('click', cycleTileLayer);
+    document.getElementById('fitAllBtn').addEventListener('click', () => fitMarkers(getFilteredPlaces()));
+    document.getElementById('startPickBtn').addEventListener('click', startPickMode);
+    document.getElementById('cancelPickBtn').addEventListener('click', cancelPickMode);
+    document.getElementById('openAddPlaceBtn').addEventListener('click', () => document.getElementById('addModal').classList.add('open'));
+    document.getElementById('openShareBtn').addEventListener('click', () => {
+      document.getElementById('sharePreview').value = buildShareText();
+      document.getElementById('localWarnBox').style.display = isLocalFile ? 'block' : 'none';
+      document.getElementById('shareModal').classList.add('open');
+    });
+    document.getElementById('copyShareUrlBtn').addEventListener('click', () => copyText(buildShareUrl(), '已复制地图分享链接！'));
+    document.getElementById('copyShareTextBtn').addEventListener('click', () => copyText(buildShareText(), '已复制行程清单！'));
+    document.getElementById('lightbox').addEventListener('click', (e) => e.currentTarget.classList.remove('open'));
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-close-modal]');
+      if (btn) closeModal(btn.dataset.closeModal);
+    });
+
+    loadPlaces();
+    renderAll();
+    fitMarkers(places);
+
+    // 支持 ?spot=tokyo_afuri_harajuku 参数直达指定地点
+    try {
+      const spot = new URLSearchParams(location.search).get('spot');
+      if (spot && places.some((p) => p.id === spot)) {
+        setTimeout(() => selectPlace(spot, true, 'info'), 350);
+      }
+    } catch (e) {}
+  </script>
 </body>
 </html>
