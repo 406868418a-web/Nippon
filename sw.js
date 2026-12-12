@@ -1,9 +1,10 @@
-const CACHE_NAME = 'nippon-itinerary-v2';
+const CACHE_NAME = 'nippon-itinerary-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './travel-itinerary-template.html',
   './data/menus.js',
+  './data/nearby.js',
   './manifest.json',
   './assets/icon.svg'
 ];
