@@ -16,7 +16,7 @@ window.NIPPON_MENUS = {
       title: '叙々苑 游玄亭（新宿店）',
       jpTitle: '叙々苑 游玄亭 新宿',
       diningInfo: {
-        hours: '11:30–22:30（午市至15:00）',
+        hours: '11:30–翌3:00（午市：平日至16:00，周末至14:30）',
         payment: '可刷卡 / 现金（晚市收10%服务费）',
         paymentType: 'card',
         ordering: '入座人工点单',
@@ -30,7 +30,7 @@ window.NIPPON_MENUS = {
         {
           id: 'dinner',
           label: '🌙 晚市单点',
-          timeHint: '15:00–22:30（另收10%服务费）',
+          timeHint: '全天单点 / 晚市另收10%服务费',
           categories: [
             {
               name: '🥩 招牌烤肉',
@@ -110,7 +110,7 @@ window.NIPPON_MENUS = {
         {
           id: 'lunch',
           label: '☀️ 午市套餐',
-          timeHint: '11:30–15:00',
+          timeHint: '平日 11:30–16:00 / 周末 11:30–14:30',
           categories: [
             {
               name: '🍱 午间烧肉套餐',
@@ -139,10 +139,10 @@ window.NIPPON_MENUS = {
     },
 
     rokkasen_shinjuku: {
-      title: '六歌仙 新宿西口（烤肉自助）',
-      jpTitle: '焼肉亭 六歌仙 新宿西口1号館',
+      title: '六歌仙 西口本店（烤肉自助）',
+      jpTitle: 'やきにく亭 六歌仙 西口本店',
       diningInfo: {
-        hours: '11:00–23:00',
+        hours: '11:00–23:00（L.O. 22:30，无休）',
         payment: '可刷卡 / 现金',
         paymentType: 'card',
         ordering: '入座平板/人工点单（120分钟放题）',
@@ -210,7 +210,7 @@ window.NIPPON_MENUS = {
       title: '浅草今半 国际通本店（寿喜烧）',
       jpTitle: '浅草今半 国際通り本店',
       diningInfo: {
-        hours: '11:30–20:30（周二公休）',
+        hours: '11:30–21:30（L.O. 20:30；14:30–16:00 午晚切换可能暂歇）',
         payment: '可刷卡 / 现金',
         paymentType: 'card',
         ordering: '入座人工点单（女将现场涮煮）',
@@ -224,7 +224,7 @@ window.NIPPON_MENUS = {
         {
           id: 'lunch',
           label: '☀️ 午市套餐',
-          timeHint: '11:30–15:00',
+          timeHint: '平日 11:30–16:00 / 周末 11:30–14:30',
           categories: [
             {
               name: '🍲 午间限定寿喜烧 & 牛丼',
@@ -285,7 +285,7 @@ window.NIPPON_MENUS = {
       title: '浅草 鳗鱼饭 色川',
       jpTitle: 'うなぎ 色川',
       diningInfo: {
-        hours: '11:30–14:00（卖完即止）',
+        hours: '11:30–14:00（卖完即止；周日及节假日公休）',
         payment: '仅收现金（Cash Only）',
         paymentType: 'cash',
         ordering: '排队时提前确认点单 / 入座口头点单',
@@ -363,7 +363,7 @@ window.NIPPON_MENUS = {
                   id: 'ic_ramen',
                   cn: '天然豚骨拉面',
                   jp: '天然とんこつラーメン',
-                  price: 980,
+                  price: 1180,
                   desc: '经典浓厚猪骨汤配超细直面与秘制赤红辣酱',
                   tags: ['招牌', '必点'],
                   shortlist: true
@@ -372,7 +372,7 @@ window.NIPPON_MENUS = {
                   id: 'ic_egg',
                   cn: '半熟盐煮蛋',
                   jp: '半熟塩ゆでたまご',
-                  price: 140,
+                  price: 160,
                   desc: '自带一包小盐，剥壳后直接放进拉面里吃刚好',
                   tags: ['人气配菜'],
                   shortlist: true
@@ -417,8 +417,8 @@ window.NIPPON_MENUS = {
       title: 'Bills 七里滨店（海景松饼）',
       jpTitle: 'bills 七里ヶ浜',
       diningInfo: {
-        hours: '07:00–21:00',
-        payment: '可刷卡 / 电子支付（无现金友好）',
+        hours: '周二–周日 07:00–21:00 / 周一 07:00–17:00',
+        payment: '可刷卡 / 无现金（无现金友好）',
         paymentType: 'card',
         ordering: '入座人工点单',
         reservation: '已预约 12:30 · 露台海景位',
@@ -431,7 +431,7 @@ window.NIPPON_MENUS = {
         {
           id: 'allday',
           label: '全天餐单',
-          timeHint: '07:00–21:00',
+          timeHint: '周二–周日 07:00–21:00 / 周一 07:00–17:00',
           categories: [
             {
               name: '🥞 招牌早午餐',

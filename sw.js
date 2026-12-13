@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nippon-itinerary-v3';
+const CACHE_NAME = 'nippon-itinerary-v4';
 const CORE_ASSETS = [
   './',
   './index.html',

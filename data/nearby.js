@@ -17,9 +17,9 @@ window.NIPPON_NEARBY = {
       subtitle: '主打可买肉类 / 和牛 / 刺身的生鲜超市',
       allItem: {
         name: '全部生鲜超市',
-        jp: 'スーパーマーケット 生鮮 精肉',
+        jp: 'スーパーマーケット',
         desc: '在地图上查看附近全部生鲜 / 买肉超市',
-        query: 'スーパーマーケット 生鮮 精肉'
+        query: 'スーパーマーケット'
       },
       brands: [
         {
@@ -36,7 +36,7 @@ window.NIPPON_NEARBY = {
           jp: 'イオンスタイル / イオン',
           region: 'all',
           desc: '大型综合超市，和牛/生鲜肉类品类齐全（已过滤迷你小店）',
-          query: 'イオンスタイル OR イオン スーパー'
+          query: 'イオン スーパー'
         },
         {
           id: 'lopia',
@@ -188,11 +188,11 @@ window.NIPPON_NEARBY = {
         },
         {
           id: 'katsu_midori',
-          name: '回し寿司 活',
-          jp: '回し寿司 活',
+          name: '回し寿司 活（活美登利）',
+          jp: '回し寿司活 / Mawashizushi Katsu',
           region: 'kanto',
-          desc: '美登利旗下超高性价比现握回转寿司，东京/横滨必吃',
-          query: '回し寿司 活'
+          desc: '东京/横滨高性价比现握回转寿司（与「梅丘寿司の美登利」为不同公司，请认准「回し寿司活」）',
+          query: '回し寿司活'
         },
         {
           id: 'sushiro',
@@ -240,7 +240,7 @@ window.NIPPON_NEARBY = {
           jp: '一蘭',
           region: 'all',
           desc: '单人隔间豚骨拉面，深夜营业救星',
-          query: '一蘭 ラーメン',
+          query: '一蘭',
           menuId: 'ichiran_shibuya'
         },
         {
