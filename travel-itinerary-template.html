@@ -1922,60 +1922,6 @@
       font-weight: 600;
     }
 
-    .weather-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-    .weather-seg {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--surface-subtle);
-      padding: 4px;
-      border-radius: 11px;
-    }
-    .weather-btn {
-      padding: 6px 4px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink-secondary);
-      text-align: center;
-      transition: 0.14s ease;
-    }
-    .weather-btn.active {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-    }
-    .weather-btn.active.w-sunny { color: #B45309; }
-    .weather-btn.active.w-light { color: #0369A1; }
-    .weather-btn.active.w-heavy { color: #3730A3; }
-    .weather-body {
-      padding: 10px 12px;
-      border-radius: 11px;
-      font-size: 13px;
-      line-height: 1.55;
-      color: var(--ink);
-    }
-    .weather-body.w-sunny { background: #FFFBEB; border: 1px solid #FDE68A; }
-    .weather-body.w-light { background: #F0F9FF; border: 1px solid #BAE6FD; }
-    .weather-body.w-heavy { background: #EEF2FF; border: 1px solid #C7D2FE; }
-    .weather-note {
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      line-height: 1.5;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
     .cam-link {
       display: inline-flex;
       align-items: center;
@@ -2022,25 +1968,6 @@
     .accom-title { font-size: 14px; font-weight: 700; color: var(--ink); }
     .accom-line { font-size: 12px; color: var(--ink-secondary); line-height: 1.5; }
     .accom-warn { font-size: 11.5px; color: #9A3B00; background: #FFF6EC; border: 1px solid #F7D8B6; border-radius: 8px; padding: 6px 9px; line-height: 1.45; margin-top: 2px; }
-
-    /* Nagoya Shopping & Cooking Card in Nearby Tab */
-    .shop-item-row {
-      border-top: 1px solid var(--border);
-      padding: 10px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .shop-item-row:first-of-type { border-top: none; padding-top: 2px; }
-    .shop-item-head { display: flex; align-items: flex-start; gap: 8px; }
-    .shop-item-main { flex: 1; min-width: 0; }
-    .shop-item-title { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
-    .shop-item-row.is-done .shop-item-title { text-decoration: line-through; color: var(--ink-muted); }
-    .shop-item-area { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
-    .shop-item-desc { font-size: 12px; color: var(--ink-secondary); line-height: 1.45; }
-    .shop-item-tip { font-size: 11.5px; color: #92400E; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 7px; padding: 4px 8px; line-height: 1.4; }
-    .shop-item-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
-    .shop-note-pill { font-size: 11.5px; color: var(--ink-secondary); background: var(--surface-subtle); border: 1px dashed var(--border-strong); border-radius: 8px; padding: 3px 9px; }
   </style>
 </head>
 <body>
@@ -3814,9 +3741,7 @@
       const MENU_SEL_KEY = 'nippon_itinerary_menu_sel_v1';
       const MENU_IMGS_KEY = 'nippon_itinerary_menu_imgs_v1';
       const NEARBY_PREFS_KEY = 'nippon_nearby_prefs_v2';
-      const WEATHER_SEL_KEY = 'nippon_weather_mode_v1';
       const BOOKING_CHECK_KEY = 'nippon_booking_checks_v1';
-      const SHOPPING_NOTE_KEY = 'nippon_shopping_notes_v1';
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         window.addEventListener('load', () => {
@@ -3913,11 +3838,6 @@
         savedNearbyPrefs = JSON.parse(localStorage.getItem(NEARBY_PREFS_KEY) || '{}') || {};
       } catch (_) {}
 
-      let savedWeatherModes = {};
-      try {
-        savedWeatherModes = JSON.parse(localStorage.getItem(WEATHER_SEL_KEY) || '{}') || {};
-      } catch (_) {}
-
       let ui = {
         activeTab: 'daily', // 'daily' | 'overview' | 'nearby' | 'packing'
         activeDayId: matchedTodayDay ? matchedTodayDay.id : (state.days[0] ? state.days[0].id : ''),
@@ -3925,19 +3845,13 @@
         carryOpen: true,
         hotelOpen: false,
         planBOpen: false,
-        nagoyaShopOpen: true,
         overviewFilter: 'all', // 'all' | 'logistics' | 'accom' | 'pending' | 'transport' | 'dining'
         packingFilter: 'all',  // 'all' | 'todo'
         activeAltByItem: {},   // { [itemId]: 'main' | alt.id }
         nearbyCat: savedNearbyPrefs.nearbyCat || 'supermarket',
         nearbyAnchor: savedNearbyPrefs.nearbyAnchor || 'current',
-        nearbyRegion: savedNearbyPrefs.nearbyRegion || 'chubu',
-        weatherByDay: savedWeatherModes
+        nearbyRegion: savedNearbyPrefs.nearbyRegion || 'chubu'
       };
-
-      function persistWeatherModes() {
-        try { localStorage.setItem(WEATHER_SEL_KEY, JSON.stringify(ui.weatherByDay)); } catch (_) {}
-      }
 
       function getBookingChecks() {
         return readStoreJson(BOOKING_CHECK_KEY, {});
@@ -3947,14 +3861,6 @@
         const map = getBookingChecks();
         map[id] = !map[id];
         writeStoreJson(BOOKING_CHECK_KEY, map);
-      }
-
-      function getShoppingState() {
-        return readStoreJson(SHOPPING_NOTE_KEY, {});
-      }
-
-      function saveShoppingState(obj) {
-        writeStoreJson(SHOPPING_NOTE_KEY, obj);
       }
 
       function persistNearbyPrefs() {
@@ -4502,30 +4408,12 @@
             </div>
           ` : ''}
 
-          ${day.weatherPlans ? (() => {
-            const wMode = ui.weatherByDay[day.id] || 'sunny';
-            const modeClass = wMode === 'light_rain' ? 'w-light' : (wMode === 'heavy_rain' ? 'w-heavy' : 'w-sunny');
-            const planText = day.weatherPlans[wMode] || day.weatherPlans.sunny || '';
-            const showAmaharashiCam = day.id === 'day-9';
-            return `
-              <section class="weather-card" aria-label="晴雨三档弹性切换">
-                <div class="weather-seg" role="group">
-                  <button class="weather-btn w-sunny ${wMode === 'sunny' ? 'active' : ''}" data-action="set-weather-mode" data-day-id="${esc(day.id)}" data-mode="sunny">☀️ 晴天</button>
-                  <button class="weather-btn w-light ${wMode === 'light_rain' ? 'active' : ''}" data-action="set-weather-mode" data-day-id="${esc(day.id)}" data-mode="light_rain">🌦️ 小雨</button>
-                  <button class="weather-btn w-heavy ${wMode === 'heavy_rain' ? 'active' : ''}" data-action="set-weather-mode" data-day-id="${esc(day.id)}" data-mode="heavy_rain">🌧️ 大雨</button>
-                </div>
-                <div class="weather-body ${modeClass}">${esc(planText)}</div>
-                ${(day.antigravityNotes || showAmaharashiCam) ? `
-                  <div class="weather-note">
-                    ${day.antigravityNotes ? `<span>💡 ${esc(day.antigravityNotes)}</span>` : ''}
-                    ${showAmaharashiCam ? `<a class="cam-link" href="https://www.youtube.com/results?search_query=%E9%81%93%E3%81%AE%E9%A7%85+%E9%9B%A8%E6%99%B4+%E3%83%A9%E3%82%A4%E3%83%96%E3%82%AB%E3%83%A1%E3%83%A9" target="_blank" rel="noopener noreferrer">📹 雨晴海岸实时摄像头</a>` : ''}
-                  </div>
-                ` : ''}
-              </section>
-            `;
-          })() : (day.antigravityNotes ? `
-            <div class="menu-note-box">💡 ${esc(day.antigravityNotes)}</div>
-          ` : '')}
+          ${(day.antigravityNotes || day.id === 'day-9') ? `
+            <div class="menu-note-box" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+              ${day.antigravityNotes ? `<span>💡 ${esc(day.antigravityNotes)}</span>` : ''}
+              ${day.id === 'day-9' ? `<a class="cam-link" href="https://www.youtube.com/results?search_query=%E9%81%93%E3%81%AE%E9%A7%85+%E9%9B%A8%E6%99%B4+%E3%83%A9%E3%82%A4%E3%83%96%E3%82%AB%E3%83%A1%E3%83%A9" target="_blank" rel="noopener noreferrer">📹 雨晴海岸实时摄像头</a>` : ''}
+            </div>
+          ` : ''}
 
           ${renderNextUpBanner(nextInfo)}
 
@@ -5074,10 +4962,6 @@
           return b.region === 'all' || b.region === ui.nearbyRegion;
         });
 
-        const nagoyaShopList = Array.isArray(nearbyRoot.nagoyaShopping) ? nearbyRoot.nagoyaShopping : [];
-        const shopState = getShoppingState();
-        const shopDoneCount = nagoyaShopList.filter(s => shopState[s.id] && shopState[s.id].done).length;
-
         const anchorTip = ui.nearbyAnchor === 'hotel'
           ? (hotelAnchor
               ? `当前基准：围绕「${hotelAnchor.name}」周边搜索门店（适合行前摸排）`
@@ -5085,53 +4969,6 @@
           : '当前基准：基于手机实时位置在 Google Maps 显示附近门店';
 
         return `
-          ${nagoyaShopList.length ? `
-            <section class="card">
-              <button class="accordion-header" data-action="toggle-nagoya-shop" aria-expanded="${ui.nagoyaShopOpen}">
-                <div class="accordion-left">
-                  <div class="section-icon" style="background:#FFF2E5;color:#B64900">🥩</div>
-                  <div class="accordion-titles">
-                    <div class="accordion-title-row">
-                      <span class="accordion-title">名古屋买肉自炊 & 采买清单</span>
-                      <span class="badge ${shopDoneCount === nagoyaShopList.length ? 'badge-ok' : 'badge-dining'}">${shopDoneCount}/${nagoyaShopList.length}</span>
-                    </div>
-                    <div class="accordion-subtitle">杉本精肉店 · Lopia 千种 · AEON STYLE 则武 · 名站 / 荣</div>
-                  </div>
-                </div>
-                <span class="chevron ${ui.nagoyaShopOpen ? 'open' : ''}">${ICONS.chevron}</span>
-              </button>
-              ${ui.nagoyaShopOpen ? `
-                <div class="accordion-body">
-                  ${nagoyaShopList.map(s => {
-                    const st = shopState[s.id] || {};
-                    const isDone = Boolean(st.done);
-                    const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.query);
-                    return `
-                      <div class="shop-item-row ${isDone ? 'is-done' : ''}">
-                        <div class="shop-item-head">
-                          <button class="check-box" style="margin-top:2px" data-action="toggle-shop-done" data-shop-id="${esc(s.id)}" aria-label="标记已逛">${isDone ? ICONS.check : ''}</button>
-                          <div class="shop-item-main">
-                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px">
-                              <span class="badge ${s.cat === '买肉自炊' ? 'badge-dining' : 'badge-neutral'}">${esc(s.cat)}</span>
-                              <span class="shop-item-title">${esc(s.name)}</span>
-                            </div>
-                            <div class="shop-item-area">📍 ${esc(s.area)}</div>
-                            <div class="shop-item-desc">${esc(s.highlights)}</div>
-                            ${s.tips ? `<div class="shop-item-tip">💡 ${esc(s.tips)}</div>` : ''}
-                            <div class="shop-item-actions">
-                              <a class="map-btn primary" style="height:28px;padding:0 10px;font-size:11.5px" href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.pin}地图</a>
-                              <button class="shop-note-pill" data-action="edit-shop-note" data-shop-id="${esc(s.id)}" data-shop-name="${esc(s.name)}">${st.note ? `📝 ${esc(st.note)}` : '＋ 记采购清单'}</button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              ` : ''}
-            </section>
-          ` : ''}
-
           <section class="nearby-ctrl-card">
             <div class="nearby-seg" role="group" aria-label="定位基准切换">
               <button class="nearby-seg-btn ${ui.nearbyAnchor === 'current' ? 'active' : ''}" data-action="set-nearby-anchor" data-anchor="current">📍 当前位置</button>
@@ -6876,69 +6713,12 @@
           render();
           return;
         }
-        if (action === 'set-weather-mode') {
-          const dayId = target.dataset.dayId;
-          const mode = target.dataset.mode;
-          if (dayId && mode) {
-            ui.weatherByDay[dayId] = mode;
-            persistWeatherModes();
-            render();
-          }
-          return;
-        }
         if (action === 'toggle-booking-done') {
           const bid = target.dataset.bookingId;
           if (bid) {
             toggleBookingCheck(bid);
             render();
           }
-          return;
-        }
-        if (action === 'toggle-nagoya-shop') {
-          ui.nagoyaShopOpen = !ui.nagoyaShopOpen;
-          render();
-          return;
-        }
-        if (action === 'toggle-shop-done') {
-          const sid = target.dataset.shopId;
-          if (sid) {
-            const st = getShoppingState();
-            st[sid] = st[sid] || {};
-            st[sid].done = !st[sid].done;
-            saveShoppingState(st);
-            render();
-          }
-          return;
-        }
-        if (action === 'edit-shop-note') {
-          const sid = target.dataset.shopId;
-          const sname = target.dataset.shopName || '采购清单';
-          if (!sid) return;
-          const st = getShoppingState();
-          const curNote = (st[sid] && st[sid].note) || '';
-          openModal(
-            `${sname} · 个人采购清单`,
-            `
-              <form id="shop-note-form" class="field-group" style="gap:10px">
-                <label class="field-label">想买的东西 / 备忘（自动保存本机）</label>
-                <textarea class="field-textarea" name="note" placeholder="如：松阪牛寿喜烧薄片 400g、寿喜烧汁、生食蛋、信州苹果汁">${esc(curNote)}</textarea>
-              </form>
-            `,
-            `
-              <button class="btn-secondary" data-action="close-modal">取消</button>
-              <button class="btn-primary" type="submit" form="shop-note-form">保存</button>
-            `
-          );
-          document.getElementById('shop-note-form').onsubmit = function (ev) {
-            ev.preventDefault();
-            const val = (new FormData(ev.target).get('note') || '').trim();
-            st[sid] = st[sid] || {};
-            st[sid].note = val;
-            saveShoppingState(st);
-            closeModal();
-            render();
-            showToast('已保存采购清单');
-          };
           return;
         }
         if (action === 'packing-filter') {
