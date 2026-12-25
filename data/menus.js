@@ -480,6 +480,402 @@ window.NIPPON_MENUS = {
           ]
         }
       ]
+    },
+
+    nagoya_yanagibashi: {
+      title: '柳桥中央市场 · 早市海鲜丼 / 拉面',
+      jpTitle: '柳橋中央市場（マルナカ食品センター）',
+      diningInfo: {
+        hours: '05:00–10:00 前后（周三 / 周日公休）',
+        payment: '多数仅收现金（Cash Only）',
+        paymentType: 'cash',
+        ordering: '柜台/食券机点单',
+        reservation: '无需预约，建议 08:00 前到场',
+        reserveUrl: '',
+        budget: '¥1,200–2,500'
+      },
+      note: '名古屋站步行 5 分钟即达的鱼市早市，多数小店清晨营业、上午陆续收摊且只收现金。',
+      images: [],
+      periods: [
+        {
+          id: 'morning',
+          label: '早市餐单',
+          timeHint: '建议 08:00 前（避周三/周日）',
+          categories: [
+            {
+              name: '🍣 市场海鲜丼 & 拉面',
+              items: [
+                {
+                  id: 'yb_kaisendon',
+                  cn: '市场现切海鲜丼',
+                  jp: '海鮮丼',
+                  price: 1800,
+                  desc: '当日现进金枪鱼、三文鱼、鲜虾与贝类盖饭，附鱼骨味噌汤',
+                  tags: ['招牌', '必点'],
+                  shortlist: true
+                },
+                {
+                  id: 'yb_maguro',
+                  cn: '金枪鱼双拼丼（中脂+赤身）',
+                  jp: 'マグロ二色丼',
+                  price: 1600,
+                  desc: '市场直供鲜嫩金枪鱼刺身丼',
+                  tags: ['人气']
+                },
+                {
+                  id: 'yb_ramen',
+                  cn: '鱼介市场酱油拉面',
+                  jp: '中華そば（魚介醤油）',
+                  price: 950,
+                  desc: '清晨暖胃清爽鱼汤拉面，配叉烧与笋干',
+                  tags: ['暖胃']
+                },
+                {
+                  id: 'yb_tempura_soba',
+                  cn: '炸虾天妇罗荞麦面',
+                  jp: '海老天そば',
+                  price: 1100,
+                  desc: '热腾腾日式汤荞麦面，适合早起雨天吃',
+                  tags: []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    takayama_hidagyu: {
+      title: '高山 · 飞驒牛烤肉 / 炙烤握寿司',
+      jpTitle: '高山 飛騨牛グルメ（参考样板）',
+      diningInfo: {
+        hours: '11:00–20:00（午市常见 11:00–14:30）',
+        payment: '多数可刷卡（街边寿司摊仅现金）',
+        paymentType: 'card',
+        ordering: '入座人工点单 / 窗口取餐',
+        reservation: '热门店建议预约或错峰',
+        reserveUrl: '',
+        budget: '小吃 ¥1,000 / 正餐 ¥3,500–6,000'
+      },
+      note: '飞驒牛油花绵密香甜，街边炙烤握寿司一般用仙贝托着吃，记得备好零钱且边吃不乱走。',
+      images: [],
+      periods: [
+        {
+          id: 'allday',
+          label: '飞驒牛招牌',
+          timeHint: '午间转场 / 正餐通用',
+          categories: [
+            {
+              name: '🥩 飞驒牛必点',
+              items: [
+                {
+                  id: 'tk_nigiri',
+                  cn: '飞驒牛炙烤握寿司（2贯）',
+                  jp: '飛騨牛にぎり寿司',
+                  price: 1000,
+                  desc: '轻炙至五分熟，刷竹炭盐或甜酱油，入口即化',
+                  tags: ['必点', '招牌'],
+                  shortlist: true
+                },
+                {
+                  id: 'tk_hoba',
+                  cn: '飞驒牛朴叶味噌烧定食',
+                  jp: '飛騨牛朴葉味噌焼定食',
+                  price: 3200,
+                  desc: '飞驒地区经典乡土吃法，甜咸味噌配烤牛肉极其下饭',
+                  tags: ['招牌', '必点'],
+                  shortlist: true
+                },
+                {
+                  id: 'tk_yakiniku',
+                  cn: '特选飞驒牛里脊烤肉',
+                  jp: '特選飛騨牛ロース焼',
+                  price: 3800,
+                  desc: '雪花纹理丰润，建议烤至微焦配山葵海盐',
+                  tags: ['和牛']
+                },
+                {
+                  id: 'tk_croquette',
+                  cn: '飞驒牛现炸可乐饼',
+                  jp: '飛騨牛コロッケ',
+                  price: 350,
+                  desc: '外酥内绵，适合赶巴士前快速垫肚子',
+                  tags: ['小吃']
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    matsumoto_soba: {
+      title: '松本 · 信州手打荞麦面 & 山贼烧',
+      jpTitle: '松本 信州手打ちそば・山賊焼き',
+      diningInfo: {
+        hours: '11:00–15:00 / 17:00–20:30（部分店卖完即止）',
+        payment: '可刷卡或现金（老店常仅现金）',
+        paymentType: 'card',
+        ordering: '入座人工点单',
+        reservation: '一般现场排队',
+        reserveUrl: '',
+        budget: '¥1,500–2,800'
+      },
+      note: '信州是日本荞麦面圣地，冷荞麦吃完后记得把桌上壶里的「荞麦汤（そば湯）」倒进蘸汁里喝掉。',
+      images: [],
+      periods: [
+        {
+          id: 'allday',
+          label: '信州特色菜单',
+          timeHint: '午 / 晚市参考',
+          categories: [
+            {
+              name: '🍜 信州荞麦 & 松本名物',
+              items: [
+                {
+                  id: 'ms_zarusoba',
+                  cn: '信州十割冷荞麦面',
+                  jp: 'ざるそば（十割）',
+                  price: 1100,
+                  desc: '纯荞麦粉手打，口感筋道带坚果清香，配山葵与葱花蘸汁',
+                  tags: ['招牌', '必点'],
+                  shortlist: true
+                },
+                {
+                  id: 'ms_sanzoku',
+                  cn: '松本名物 · 山贼烧（大块蒜香炸鸡排）',
+                  jp: '山賊焼き',
+                  price: 980,
+                  desc: '大块鸡腿肉以蒜泥酱油腌制后炸至外脆里嫩，下酒又顶饱',
+                  tags: ['必点', '名物'],
+                  shortlist: true
+                },
+                {
+                  id: 'ms_tempura',
+                  cn: '季节蔬菜天妇罗拼盘',
+                  jp: '天ぷら盛り合わせ',
+                  price: 1200,
+                  desc: '当地山菜与鲜虾现炸，配冷荞麦面绝配',
+                  tags: ['配菜']
+                },
+                {
+                  id: 'ms_apple_juice',
+                  cn: '信州产 100% 苹果汁',
+                  jp: '信州りんごジュース',
+                  price: 450,
+                  desc: '长野特产鲜甜苹果汁，清爽解腻',
+                  tags: ['饮品']
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    azumino_wasabi: {
+      title: '安昙野 · 大王山葵农场现磨山葵餐',
+      jpTitle: '大王わさび農場 食事処',
+      diningInfo: {
+        hours: '09:00–17:00（餐饮区通常 10:30–16:00）',
+        payment: '可刷卡 / 电子支付 / 现金',
+        paymentType: 'card',
+        ordering: '食券机或窗口点单',
+        reservation: '无需预约',
+        reserveUrl: '',
+        budget: '¥1,000–2,000'
+      },
+      note: '新鲜现磨「生山葵（本わさび）」非常抢手，常在中午就售罄，晴天骑车建议上午先逛农场抢吃！',
+      images: [],
+      periods: [
+        {
+          id: 'allday',
+          label: '农场山葵餐单',
+          timeHint: '建议上午前往防售罄',
+          categories: [
+            {
+              name: '🌿 现磨山葵招牌',
+              items: [
+                {
+                  id: 'az_wasabi_don',
+                  cn: '招牌现磨生山葵盖饭',
+                  jp: '本わさび飯',
+                  price: 950,
+                  desc: '热腾腾白饭铺满柴鱼花，现磨新鲜山葵配少许酱油，清香微辛不呛鼻',
+                  tags: ['限量', '必点'],
+                  shortlist: true
+                },
+                {
+                  id: 'az_wasabi_soba',
+                  cn: '安昙野山葵荞麦面',
+                  jp: 'わさび蕎麦',
+                  price: 1150,
+                  desc: '信州清泉荞麦面搭配农场鲜山葵，爽口清新',
+                  tags: ['招牌']
+                },
+                {
+                  id: 'az_croquette',
+                  cn: '现炸山葵可乐饼',
+                  jp: 'わさびコロッケ',
+                  price: 380,
+                  desc: '微带山葵香气的酥脆薯泥饼',
+                  tags: ['小吃']
+                },
+                {
+                  id: 'az_softcream',
+                  cn: '山葵霜淇淋',
+                  jp: 'わさびソフトクリーム',
+                  price: 450,
+                  desc: '香浓奶味尾调带一丝清爽微辛，骑行打卡必吃',
+                  tags: ['必点', '甜品'],
+                  shortlist: true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    toyama_kitokito: {
+      title: '富山站 きときと市场 · 白虾亭 / すし玉',
+      jpTitle: 'きときと市場とやマルシェ（白えび亭・すし玉）',
+      diningInfo: {
+        hours: '10:00–21:30（部分餐厅 11:00–21:00）',
+        payment: '可刷卡 / 交通卡 / 现金',
+        paymentType: 'card',
+        ordering: '白虾亭食券机 / すし玉平板点单',
+        reservation: '现场取号排队',
+        reserveUrl: '',
+        budget: '¥1,600–3,500'
+      },
+      note: '富山站直连不淋雨！白虾亭主打炸白虾/刺身丼，旁边的廻る富山湾すし玉则适合现吃红楚蟹、黑喉鱼等北陆寿司。',
+      images: [],
+      periods: [
+        {
+          id: 'allday',
+          label: '富山湾海鲜',
+          timeHint: '全天营业（车站直连）',
+          categories: [
+            {
+              name: '🦐 白虾亭招牌丼',
+              items: [
+                {
+                  id: 'ty_shiroebi_tendon',
+                  cn: '富山白虾天妇罗丼',
+                  jp: '白えび天丼',
+                  price: 1680,
+                  desc: '整碗酥炸透明“富山湾宝石”白虾，鲜香轻盈',
+                  tags: ['招牌', '必点'],
+                  shortlist: true
+                },
+                {
+                  id: 'ty_shiroebi_sashimi',
+                  cn: '生白虾刺身丼',
+                  jp: '白えび刺身丼',
+                  price: 2600,
+                  desc: '手工剥壳生白虾，入口绵甜如奶油',
+                  tags: ['限定']
+                }
+              ]
+            },
+            {
+              name: '🍣 廻る富山湾すし玉（回转寿司）',
+              items: [
+                {
+                  id: 'ty_benizuwai',
+                  cn: '富山湾红楚蟹握寿司',
+                  jp: '紅ズワイガニ',
+                  price: 550,
+                  desc: '秋季富山湾鲜甜代表，蟹肉饱满多汁',
+                  tags: ['必点', '当季'],
+                  shortlist: true
+                },
+                {
+                  id: 'ty_nodoguro',
+                  cn: '炙烤黑喉鱼握寿司',
+                  jp: '炙りのどぐろ',
+                  price: 680,
+                  desc: '北陆高级白身鱼之王，油脂丰富炙烤香气扑鼻',
+                  tags: ['招牌']
+                },
+                {
+                  id: 'ty_hotaruika',
+                  cn: '萤火虫鱿鱼军舰（腌渍/白灼）',
+                  jp: 'ホタルイカ',
+                  price: 420,
+                  desc: '富山特色小鱿鱼，鲜咸回甘',
+                  tags: ['特色']
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    nagoya_hitsumabushi: {
+      title: '名古屋 · 鳗鱼饭三吃 ひつまぶし',
+      jpTitle: '名古屋名物 ひつまぶし（蓬莱轩等参考）',
+      diningInfo: {
+        hours: '11:30–14:00 / 16:30–20:30（视具体门店）',
+        payment: '大型名店支持刷卡 / 现金',
+        paymentType: 'card',
+        ordering: '入座人工点单',
+        reservation: '名店排队较久，建议错峰或提前拿号',
+        reserveUrl: '',
+        budget: '¥4,500–6,000'
+      },
+      note: '标准“三吃”：将饭分成四份，①直接吃原味焦香；②配葱花/海苔/芥末拌匀；③倒入热高汤做茶泡饭；④选最喜欢的方式吃最后一份。',
+      images: [],
+      periods: [
+        {
+          id: 'allday',
+          label: '鳗鱼饭三吃',
+          timeHint: '午 / 晚市通用',
+          categories: [
+            {
+              name: '🍱 招牌鳗鱼料理',
+              items: [
+                {
+                  id: 'ng_hitsu_reg',
+                  cn: '鳗鱼饭三吃（常规份）',
+                  jp: 'ひつまぶし',
+                  price: 4600,
+                  desc: '备长炭直烤外脆内嫩，附葱花、海苔、现磨芥末与高汤',
+                  tags: ['招牌', '必点'],
+                  shortlist: true
+                },
+                {
+                  id: 'ng_hitsu_upper',
+                  cn: '上等鳗鱼饭三吃（加量鳗鱼）',
+                  jp: '上ひつまぶし',
+                  price: 5600,
+                  desc: '鳗鱼分量更多，适合胃口大或想过瘾吃',
+                  tags: ['加量']
+                },
+                {
+                  id: 'ng_umaki',
+                  cn: '鳗鱼玉子烧',
+                  jp: 'う巻き',
+                  price: 1300,
+                  desc: '松软甜润厚蛋烧包裹烤鳗鱼，两人分食极佳',
+                  tags: ['必点', '小菜'],
+                  shortlist: true
+                },
+                {
+                  id: 'ng_kimosui',
+                  cn: '鳗肝清汤',
+                  jp: '肝吸い',
+                  price: 350,
+                  desc: '清爽解腻的传统鳗肝清汤',
+                  tags: ['汤品']
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   }
 };

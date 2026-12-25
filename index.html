@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="description" content="手机端日本旅行行程与清单，整合饭店中/日双语翻译菜单、备选菜品勾选、Plan B 备选餐厅切换、大字日文点单卡与 Google Maps 导航。" />
-  <title>东京 3 日微旅行 · Nippon 行程清单</title>
+  <title>日本中部 12 天秋色环线 · Nippon 行程清单</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
   <link rel="manifest" href="./manifest.json" />
@@ -1836,6 +1836,7 @@
       flex-shrink: 0;
     }
     .region-all { background: #EFEFED; color: #555A64; }
+    .region-chubu { background: #E9F7EF; color: #146C43; }
     .region-kanto { background: #EAF3FF; color: #0F52BA; }
     .region-kansai { background: #FFF2E5; color: #B64900; }
     .nearby-brand-jp { font-size: 11px; color: var(--accent-ink); font-weight: 600; }
@@ -1878,6 +1879,168 @@
       color: var(--ink);
     }
     .nearby-genre-pill:active { background: var(--surface-subtle); }
+
+    /* Trip Status Strip & 3-Tier Weather Switcher */
+    .trip-meta-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+    .trip-meta-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .elastic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #EBF1FF;
+      color: #1647C8;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .steps-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .weather-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .weather-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 11px;
+    }
+    .weather-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      text-align: center;
+      transition: 0.14s ease;
+    }
+    .weather-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .weather-btn.active.w-sunny { color: #B45309; }
+    .weather-btn.active.w-light { color: #0369A1; }
+    .weather-btn.active.w-heavy { color: #3730A3; }
+    .weather-body {
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+    .weather-body.w-sunny { background: #FFFBEB; border: 1px solid #FDE68A; }
+    .weather-body.w-light { background: #F0F9FF; border: 1px solid #BAE6FD; }
+    .weather-body.w-heavy { background: #EEF2FF; border: 1px solid #C7D2FE; }
+    .weather-note {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .cam-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #EBF1FF;
+      color: #1647C8;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Overview Logistics & Accommodations */
+    .booking-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 12px 13px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .booking-card.is-done { opacity: 0.62; }
+    .booking-main { flex: 1; min-width: 0; }
+    .booking-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .booking-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .booking-card.is-done .booking-title { text-decoration: line-through; color: var(--ink-muted); }
+    .booking-meta { font-size: 11.5px; color: var(--ink-secondary); margin-top: 3px; line-height: 1.5; }
+    .booking-detail { font-size: 12px; color: var(--ink-muted); margin-top: 4px; line-height: 1.5; background: #F8F8F5; padding: 7px 9px; border-radius: 8px; }
+
+    .accom-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .accom-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .accom-budget { font-size: 13.5px; font-weight: 800; color: #1647C8; font-variant-numeric: tabular-nums; }
+    .accom-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .accom-line { font-size: 12px; color: var(--ink-secondary); line-height: 1.5; }
+    .accom-warn { font-size: 11.5px; color: #9A3B00; background: #FFF6EC; border: 1px solid #F7D8B6; border-radius: 8px; padding: 6px 9px; line-height: 1.45; margin-top: 2px; }
+
+    /* Nagoya Shopping & Cooking Card in Nearby Tab */
+    .shop-item-row {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .shop-item-row:first-of-type { border-top: none; padding-top: 2px; }
+    .shop-item-head { display: flex; align-items: flex-start; gap: 8px; }
+    .shop-item-main { flex: 1; min-width: 0; }
+    .shop-item-title { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+    .shop-item-row.is-done .shop-item-title { text-decoration: line-through; color: var(--ink-muted); }
+    .shop-item-area { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+    .shop-item-desc { font-size: 12px; color: var(--ink-secondary); line-height: 1.45; }
+    .shop-item-tip { font-size: 11.5px; color: #92400E; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 7px; padding: 4px 8px; line-height: 1.4; }
+    .shop-item-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+    .shop-note-pill { font-size: 11.5px; color: var(--ink-secondary); background: var(--surface-subtle); border: 1px dashed var(--border-strong); border-radius: 8px; padding: 3px 9px; }
   </style>
 </head>
 <body>
@@ -1889,457 +2052,1754 @@
   <input id="menu-img-file-input" type="file" accept="image/*" style="display:none" />
 
   <script id="initial-trip-config" type="application/json">
-  {
-    "id": "tokyo-demo-2026-v2",
+{
+    "id":  "nippon-chubu-2027-v1",
     "readOnly": true,
-    "title": "东京 3 日微旅行",
-    "subtitle": "2026/10/01 – 10/03 · 示例模板（可切换编辑或清空新建）",
-    "driverPhrase": "ここへお願いします / Please take me here",
-    "days": [
-      {
-        "id": "day-1",
-        "date": "2026-10-01",
-        "weekday": "周四",
-        "title": "抵达东京 · 新宿初探",
-        "hotel": {
-          "none": false,
-          "name": "格拉斯丽新宿酒店 Hotel Gracery Shinjuku",
-          "status": "已订",
-          "checkIn": "15:00",
-          "checkOut": "11:00",
-          "code": "BK-8849201",
-          "location": "Hotel Gracery Shinjuku, Kabukicho, Tokyo",
-          "localAddress": "ホテルグレイスリー新宿\n〒160-8466 東京都新宿区歌舞伎町1-19-1",
-          "mapUrl": "",
-          "note": "JR 新宿站东口步行约 5 分钟，8 楼办理入住，可提前免费寄存行李。"
-        },
-        "carryList": [
-          { "id": "c1-1", "text": "护照原件 & Visit Japan Web 入境码截图", "checked": true },
-          { "id": "c1-2", "text": "Suica 西瓜卡（手机 Apple Pay / 实体卡）", "checked": true },
-          { "id": "c1-3", "text": "移动电源 + 数据线", "checked": false },
-          { "id": "c1-4", "text": "轻量折叠伞", "checked": false }
-        ],
-        "items": [
-          {
-            "id": "i1-1",
-            "type": "transport",
-            "mode": "机票",
-            "time": "09:00",
-            "endTime": "13:10",
-            "title": "ANA 全日空 NH920",
-            "status": "已买",
-            "fromLocation": "Shanghai Pudong International Airport Terminal 2",
-            "toLocation": "Narita International Airport Terminal 1",
-            "fromLabel": "上海浦东 T2",
-            "toLabel": "东京成田 T1",
-            "localAddress": "成田国際空港 第1ターミナル\nNarita Airport Terminal 1",
-            "code": "6K8M2P",
-            "seat": "18A / 18B",
-            "mapUrl": "",
-            "note": "提前 2.5 小时到达值机，含 2 件 23kg 托运行李。",
-            "done": false
-          },
-          {
-            "id": "i1-2",
-            "type": "transport",
-            "mode": "车票",
-            "time": "14:15",
-            "endTime": "15:35",
-            "title": "成田特快 N'EX 30 号",
-            "status": "未买",
-            "fromLocation": "Narita Airport Terminal 1 Station",
-            "toLocation": "Shinjuku Station",
-            "fromLabel": "成田 T1 站",
-            "toLabel": "新宿站",
-            "localAddress": "JR新宿駅 東口\nJR Shinjuku Station East Exit",
-            "code": "",
-            "seat": "全车指定席",
-            "mapUrl": "",
-            "note": "入境后在 B1 JR 红色售票机或柜台买往返优惠票（5000日元）。",
-            "done": false
-          },
-          {
-            "id": "i1-3",
-            "type": "activity",
-            "time": "16:30",
-            "endTime": "18:00",
-            "title": "东京都厅北展望室日落",
-            "status": "计划中",
-            "location": "Tokyo Metropolitan Government Building, Shinjuku",
-            "localAddress": "東京都庁 第一本庁舎 45階展望室\n東京都新宿区西新宿2-8-1",
-            "hours": "09:30–22:00",
-            "closedDays": ["周一"],
-            "mapUrl": "",
-            "code": "",
-            "note": "45 层展望室免费入场，天晴时可远眺富士山剪影。",
-            "done": false
-          },
-          {
-            "id": "i1-4",
-            "type": "dining",
-            "time": "19:00",
-            "endTime": "20:30",
-            "title": "叙叙苑 游玄亭 新宿店",
-            "status": "已预定",
-            "location": "Jojoen Yugentei Shinjuku",
-            "localAddress": "叙々苑 游玄亭 新宿\n東京都新宿区歌舞伎町1-10-7 叙々苑ビル",
-            "hours": "11:30–翌3:00（无休）",
-            "closedDays": [],
-            "mapUrl": "",
-            "code": "RES-9021",
-            "party": "2 位 · 窗边席",
-            "note": "已预约 19:00，建议提前 10 分钟到店；必点壶渍牛肋条、盐烤牛舌。",
-            "menuId": "jojoen_shinjuku",
-            "alternatives": [
-              {
-                "id": "alt-rokkasen",
-                "title": "六歌仙 西口本店（烤肉自助）",
-                "location": "Rokkasen Nishiguchi Honten, 1-10-2 Nishi-Shinjuku, Tokyo",
-                "localAddress": "やきにく亭 六歌仙 西口本店（京王デパート前）\n〒160-0023 東京都新宿区西新宿1-10-2 110ビル 10F",
-                "hours": "11:00–23:00（L.O. 22:30）",
-                "closedDays": [],
-                "mapUrl": "",
-                "note": "2024年7月已搬迁至京王百货前新址；若叙叙苑没约上或想吃放题，可切去这家。",
-                "menuId": "rokkasen_shinjuku"
-              }
-            ],
-            "done": false
-          }
-        ],
-        "backups": [
-          {
-            "id": "b1-1",
-            "type": "dining",
-            "tag": "备选饭店",
-            "title": "六歌仙 西口本店（烤肉自助）",
-            "location": "Rokkasen Nishiguchi Honten, 1-10-2 Nishi-Shinjuku, Tokyo",
-            "localAddress": "やきにく亭 六歌仙 西口本店（京王デパート前）\n〒160-0023 東京都新宿区西新宿1-10-2 110ビル 10F",
-            "hours": "11:00–23:00（L.O. 22:30）",
-            "closedDays": [],
-            "mapUrl": "",
-            "menuId": "rokkasen_shinjuku",
-            "note": "2024年7月已搬迁至京王百货前新址，京王地下通道可直达。"
-          },
-          {
-            "id": "b1-2",
-            "type": "activity",
-            "tag": "雨天备选",
-            "title": "新宿伊势丹百货地下美食街 & 茑屋书店",
-            "location": "Isetan Shinjuku",
-            "localAddress": "伊勢丹 新宿店\n東京都新宿区新宿3-14-1",
-            "hours": "10:00–20:00",
-            "closedDays": [],
-            "mapUrl": "",
-            "note": "全室内免淋雨，地铁新宿三丁目直连。"
-          }
-        ]
-      },
-      {
-        "id": "day-2",
-        "date": "2026-10-02",
-        "weekday": "周五",
-        "title": "浅草寺 · 银座 · 涩谷日落",
-        "hotel": {
-          "none": false,
-          "name": "格拉斯丽新宿酒店 Hotel Gracery Shinjuku",
-          "status": "已订",
-          "checkIn": "连住",
-          "checkOut": "明日 11:00",
-          "code": "BK-8849201",
-          "location": "Hotel Gracery Shinjuku, Kabukicho, Tokyo",
-          "localAddress": "ホテルグレイスリー新宿\n〒160-8466 東京都新宿区歌舞伎町1-19-1",
-          "mapUrl": "",
-          "note": "连住第 2 晚，无需换房。"
-        },
-        "carryList": [
-          { "id": "c2-1", "text": "护照原件（银座免税购物必带）", "checked": false },
-          { "id": "c2-2", "text": "SHIBUYA SKY 电子门票二维码", "checked": false },
-          { "id": "c2-3", "text": "轻便环保购物袋", "checked": false },
-          { "id": "c2-4", "text": "舒适运动鞋（今日步数 15000+）", "checked": false }
-        ],
-        "items": [
-          {
-            "id": "i2-1",
-            "type": "activity",
-            "time": "09:30",
-            "endTime": "11:30",
-            "title": "浅草寺 · 雷门 & 仲见世商店街",
-            "status": "计划中",
-            "location": "Senso-ji Temple, Asakusa, Tokyo",
-            "localAddress": "浅草寺 雷門\n東京都台東区浅草2-3-1",
-            "hours": "06:30–17:00（商店街约 09:30 开）",
-            "closedDays": [],
-            "mapUrl": "",
-            "code": "",
-            "note": "早点到避开旅行团，顺路可去隅田公园拍晴空塔。",
-            "done": false
-          },
-          {
-            "id": "i2-2",
-            "type": "dining",
-            "time": "12:00",
-            "endTime": "13:30",
-            "title": "浅草今半 国际通本店（寿喜烧）",
-            "status": "待预定",
-            "location": "Asakusa Imahan Kokusai Dori",
-            "localAddress": "浅草今半 国際通り本店\n東京都台東区西浅草3-1-12",
-            "hours": "11:30–21:30（L.O. 20:30）",
-            "closedDays": [],
-            "mapUrl": "",
-            "code": "",
-            "party": "2 位",
-            "note": "午市套餐性价比高；14:30–16:00 午晚切换可能暂歇，未约上建议 11:15 前排队。",
-            "menuId": "imahan_asakusa",
-            "alternatives": [
-              {
-                "id": "alt-irokawa",
-                "title": "浅草 鳗鱼饭 色川",
-                "location": "Unagi Irokawa Asakusa",
-                "localAddress": "うなぎ 色川\n東京都台東区雷門2-6-11",
-                "hours": "11:30–14:00（卖完即止）",
-                "closedDays": ["周日"],
-                "mapUrl": "",
-                "note": "备选百年炭烤鳗鱼饭（仅收现金；周日及节假日公休，另有不定休）。",
-                "menuId": "irokawa_asakusa"
-              }
-            ],
-            "done": false
-          },
-          {
-            "id": "i2-3",
-            "type": "activity",
-            "time": "14:30",
-            "endTime": "16:40",
-            "title": "银座逛街 · GINZA SIX 茑屋书店",
-            "status": "计划中",
-            "location": "GINZA SIX, Tokyo",
-            "localAddress": "GINZA SIX\n東京都中央区銀座6-10-1",
-            "hours": "10:30–20:30",
-            "closedDays": [],
-            "mapUrl": "",
-            "code": "",
-            "note": "6 楼茑屋书店 + 顶楼屋顶花园免费开放。",
-            "done": false
-          },
-          {
-            "id": "i2-4",
-            "type": "activity",
-            "time": "17:20",
-            "endTime": "19:00",
-            "title": "SHIBUYA SKY 涩谷展望台日落场",
-            "status": "已购票",
-            "location": "SHIBUYA SKY, Shibuya Scramble Square",
-            "localAddress": "SHIBUYA SKY（渋谷スクランブルスクエア 14F入口）\n東京都渋谷区渋谷2-24-12",
-            "hours": "10:00–22:30（最晚入场 21:20）",
-            "closedDays": [],
-            "mapUrl": "",
-            "code": "SKY-4418",
-            "note": "17:20–17:40 入场场次；上露天平台前需存包和帽子（100日元硬币可退）。",
-            "done": false
-          },
-          {
-            "id": "i2-5",
-            "type": "dining",
-            "time": "19:45",
-            "endTime": "20:45",
-            "title": "一兰拉面 涩谷店",
-            "status": "无需预定",
-            "location": "Ichiran Shibuya, 1-22-7 Jinnan, Shibuya, Tokyo",
-            "localAddress": "一蘭 渋谷店\n東京都渋谷区神南1-22-7 岩本ビル B1F",
-            "hours": "24 小时营业",
-            "closedDays": [],
-            "mapUrl": "",
-            "code": "",
-            "party": "2 位",
-            "note": "现场自动贩卖机点单，可自由选汤浓淡与面条硬度。",
-            "menuId": "ichiran_shibuya",
-            "done": false
-          }
-        ],
-        "backups": [
-          {
-            "id": "b2-1",
-            "type": "dining",
-            "tag": "备选饭店",
-            "title": "浅草 鳗鱼饭 色川（若今半排队过长）",
-            "location": "Unagi Irokawa Asakusa",
-            "localAddress": "うなぎ 色川\n東京都台東区雷門2-6-11",
-            "hours": "11:30–14:00（卖完即止）",
-            "closedDays": ["周日"],
-            "mapUrl": "",
-            "menuId": "irokawa_asakusa",
-            "note": "周日及节假日公休（另有不定休），仅收现金，建议早点到店以免卖完。"
-          },
-          {
-            "id": "b2-2",
-            "type": "activity",
-            "tag": "顺路逛",
-            "title": "涩谷 PARCO 6 楼（任天堂 & 宝可梦中心）",
-            "location": "Shibuya PARCO",
-            "localAddress": "渋谷PARCO 6F\n東京都渋谷区宇田川町15-1",
-            "hours": "10:00–21:00",
-            "closedDays": [],
-            "mapUrl": "",
-            "note": "如遇下雨 SHIBUYA SKY 停开露天层，可来这里逛。"
-          }
-        ]
-      },
-      {
-        "id": "day-3",
-        "date": "2026-10-03",
-        "weekday": "周六",
-        "title": "镰仓海岸一日游 · 夜间返程",
-        "hotel": {
-          "none": true,
-          "name": "今日返程（无当晚住宿）",
-          "status": "无需预定",
-          "checkIn": "",
-          "checkOut": "11:00 前退房",
-          "code": "",
-          "location": "Shinjuku Station South Exit",
-          "localAddress": "JR新宿駅 南口 コインロッカー\nJR Shinjuku Station South Exit Coin Lockers",
-          "mapUrl": "",
-          "note": "早上退房后把大件行李寄存在新宿站南口储物柜，或继续寄存酒店前台。"
-        },
-        "carryList": [
-          { "id": "c3-1", "text": "护照原件 & 登机牌/值机码", "checked": false },
-          { "id": "c3-2", "text": "全部打包好待寄存的行李箱", "checked": false },
-          { "id": "c3-3", "text": "防风薄外套（镰仓海边傍晚风大）", "checked": false },
-          { "id": "c3-4", "text": "少量现金硬币（存包柜与江之电沿线小店）", "checked": false }
-        ],
-        "items": [
-          {
-            "id": "i3-1",
-            "type": "transport",
-            "mode": "车票",
-            "time": "08:40",
-            "endTime": "09:50",
-            "title": "小田急电铁 → 江之电（镰仓周游券）",
-            "status": "已买",
-            "fromLocation": "Shinjuku Station Odakyu Line",
-            "toLocation": "Kamakurakokomae Station",
-            "fromLabel": "新宿站",
-            "toLabel": "镰仓高校前站",
-            "localAddress": "江ノ島電鉄 鎌倉高校前駅\nKamakurakokomae Station",
-            "code": "ODQ-7712",
-            "seat": "自由席",
-            "mapUrl": "",
-            "note": "新宿出发至藤泽换乘江之电，周游券当日可无限次搭乘江之电。",
-            "done": false
-          },
-          {
-            "id": "i3-2",
-            "type": "activity",
-            "time": "10:00",
-            "endTime": "12:00",
-            "title": "镰仓高校前道口 & 七里滨海岸漫步",
-            "status": "计划中",
-            "location": "Kamakurakokomae Station, Kanagawa",
-            "localAddress": "鎌倉高校前 踏切\n神奈川県鎌倉市腰越1-1-25",
-            "hours": "全天开放",
-            "closedDays": [],
-            "mapUrl": "",
-            "code": "",
-            "note": "海边拍照注意车辆安全，顺路可坐一站去江之岛或长谷寺。",
-            "done": false
-          },
-          {
-            "id": "i3-3",
-            "type": "dining",
-            "time": "12:30",
-            "endTime": "14:00",
-            "title": "Bills 七里滨店（海景松饼）",
-            "status": "已预定",
-            "location": "bills Shichirigahama",
-            "localAddress": "bills 七里ヶ浜\n神奈川県鎌倉市七里ガ浜1-1-1 WEEKEND HOUSE ALLEY 2F",
-            "hours": "周二–周日 07:00–21:00 / 周一 07:00–17:00",
-            "closedDays": [],
-            "mapUrl": "",
-            "code": "BL-3309",
-            "party": "2 位 · 露台",
-            "note": "招牌 Ricotta 香蕉松饼、炒蛋吐司，面朝湘南海岸。",
-            "menuId": "bills_shichirigahama",
-            "done": false
-          },
-          {
-            "id": "i3-4",
-            "type": "transport",
-            "mode": "机票",
-            "time": "19:30",
-            "endTime": "22:00",
-            "title": "日本航空 JL081",
-            "status": "已值机",
-            "fromLocation": "Haneda Airport Terminal 3",
-            "toLocation": "Shanghai Hongqiao International Airport Terminal 1",
-            "fromLabel": "东京羽田 T3",
-            "toLabel": "上海虹桥 T1",
-            "localAddress": "羽田空港 第3ターミナル（国際線）\nHaneda Airport Terminal 3",
-            "code": "9X2PLQ",
-            "seat": "24A / 24B",
-            "mapUrl": "",
-            "note": "16:30 前回新宿取行李，乘山手线至滨松町转东京单轨电车直达羽田 T3。",
-            "done": false
-          }
-        ],
-        "backups": [
-          {
-            "id": "b3-1",
-            "type": "activity",
-            "tag": "雨天备选",
-            "title": "新江之岛水族馆",
-            "location": "Enoshima Aquarium",
-            "localAddress": "新江ノ島水族館\n神奈川県藤沢市片瀬海岸2-19-1",
-            "hours": "09:00–17:00",
-            "closedDays": [],
-            "mapUrl": "",
-            "note": "海边下雨刮大风时的绝佳室内替代，水母展厅非常出片。"
-          }
-        ]
-      }
-    ],
-    "packing": [
-      {
-        "id": "p-cat-1",
-        "category": "证件与金融",
-        "items": [
-          { "id": "p1", "text": "护照（检查有效期 > 6 个月） & 签证页", "checked": true },
-          { "id": "p2", "text": "Visa / Mastercard 实体信用卡 + 少量当地现金", "checked": true },
-          { "id": "p3", "text": "机票行程单 & 酒店确认单离线 PDF / 截图", "checked": false }
-        ]
-      },
-      {
-        "id": "p-cat-2",
-        "category": "电子设备与网络",
-        "items": [
-          { "id": "p4", "text": "漫游流量包 / eSIM 提前开通并测试", "checked": true },
-          { "id": "p5", "text": "手机充电器、快充头、移动电源（随身登机）", "checked": false },
-          { "id": "p6", "text": "多口排插 / 目标国家转换插头", "checked": false }
-        ]
-      },
-      {
-        "id": "p-cat-3",
-        "category": "衣物与个人护理",
-        "items": [
-          { "id": "p7", "text": "3 天换洗衣物 + 防风薄外套 + 睡衣", "checked": false },
-          { "id": "p8", "text": "常用药（肠胃药、晕车药、创可贴、退烧药）", "checked": false },
-          { "id": "p9", "text": "护肤品小样（随身液体单瓶 ≤ 100ml）", "checked": false }
-        ]
-      },
-      {
-        "id": "p-cat-4",
-        "category": "出发前最后检查",
-        "items": [
-          { "id": "p10", "text": "购买境外旅游意外险", "checked": false },
-          { "id": "p11", "text": "手机下载离线 Google Maps 目的地地图", "checked": false }
-        ]
-      }
-    ]
-  }
+    "title":  "日本中部 12 天秋色环线",
+    "subtitle":  "2027年10月中下旬 · 晴雨弹性版 · 2人2箱",
+    "driverPhrase":  "ここへお願いします / Please take me here",
+    "days":  [
+                 {
+                     "id":  "day-1",
+                     "date":  "",
+                     "weekday":  "周五",
+                     "overnightCity":  "名古屋",
+                     "title":  "抵达名古屋 · 入住休整",
+                     "hotel":  {
+                                   "none":  false,
+                                   "name":  "名古屋站樱通口步行5分内酒店",
+                                   "status":  "待订",
+                                   "checkIn":  "15:00",
+                                   "checkOut":  "11:00",
+                                   "code":  "",
+                                   "location":  "Nagoya Station Sakura-dori Exit",
+                                   "localAddress":  "名古屋駅 桜通口（徒歩5分圏内）\nNagoya Station Sakura-dori Exit",
+                                   "mapUrl":  "",
+                                   "note":  "推荐正规连锁酒店或 GOLD STAY 名古屋大须（方便前台寄黑猫宅急便）。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c1-1",
+                                           "text":  "护照原件 \u0026 Visit Japan Web 入境码截图",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c1-2",
+                                           "text":  "信用卡 + 少量日元现金",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c1-3",
+                                           "text":  "漫游流量 / eSIM + 移动电源",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i1-1",
+                                       "type":  "transport",
+                                       "mode":  "机票",
+                                       "time":  "18:00",
+                                       "endTime":  "",
+                                       "title":  "抵达名古屋中部国际机场 (NGO)",
+                                       "status":  "待买",
+                                       "fromLocation":  "",
+                                       "toLocation":  "Chubu Centrair International Airport",
+                                       "fromLabel":  "国内出发",
+                                       "toLabel":  "名古屋中部机场 NGO",
+                                       "localAddress":  "中部国際空港 セントレア\nChubu Centrair International Airport",
+                                       "code":  "",
+                                       "seat":  "",
+                                       "mapUrl":  "",
+                                       "note":  "当前中转航班最早约 18:00 落地（严防金浦↔仁川跨机场）；若后续放出 15:30 前直飞可评估调整。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i1-2",
+                                       "type":  "transport",
+                                       "mode":  "车票",
+                                       "time":  "19:00",
+                                       "endTime":  "19:28",
+                                       "title":  "名铁 μ-SKY 特急（直达名古屋站）",
+                                       "status":  "未买",
+                                       "fromLocation":  "Chubu Centrair International Airport Station",
+                                       "toLocation":  "Meitetsu Nagoya Station",
+                                       "fromLabel":  "中部机场站",
+                                       "toLabel":  "名铁名古屋站",
+                                       "localAddress":  "名鉄名古屋駅\nMeitetsu Nagoya Station",
+                                       "code":  "",
+                                       "seat":  "全车指定席",
+                                       "mapUrl":  "",
+                                       "note":  "28 分钟直达名古屋站；约 19:30–20:00 抵市区直接办入住，两个 24 寸箱进房。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i1-3",
+                                       "type":  "dining",
+                                       "time":  "20:00",
+                                       "endTime":  "21:30",
+                                       "title":  "名古屋站周边简餐 / 居酒屋",
+                                       "status":  "无需预定",
+                                       "location":  "Nagoya Station",
+                                       "localAddress":  "名古屋駅 桜通口 周辺レストラン\nNagoya Station",
+                                       "hours":  "晚间营业",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "晚间抵达不折腾，原傍晚四间道/圆顿寺商店街已移至 Day 2 下午。",
+                                       "menuId":  "",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+
+                                 ],
+                     "luggageStatus":  "约19:30-20:00抵市区直接办入住，两个24寸箱进房",
+                     "estimatedSteps":  "3,000-5,000",
+                     "elasticGroup":  null,
+                     "antigravityNotes":  "航班落地弹性：当前中转最早18:00落地，若后续放出15:30前直飞可评估Day 1直奔松本。",
+                     "weatherPlans":  null
+                 },
+                 {
+                     "id":  "day-2",
+                     "date":  "",
+                     "weekday":  "周六",
+                     "overnightCity":  "名古屋（连住）",
+                     "title":  "柳桥早市 · 丰田馆 · 寄箱轻装",
+                     "hotel":  {
+                                   "none":  false,
+                                   "name":  "同 Day 1（连住不换房）",
+                                   "status":  "待订",
+                                   "checkIn":  "连住",
+                                   "checkOut":  "明日早退房",
+                                   "code":  "",
+                                   "location":  "Nagoya Station Sakura-dori Exit",
+                                   "localAddress":  "名古屋駅 桜通口",
+                                   "mapUrl":  "",
+                                   "note":  "今晚办全程唯一 1 次黑猫宅急便（用粉红现付运单全英文填），两箱直寄松本酒店并指定 Day 5 送达。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c2-1",
+                                           "text":  "现金（柳桥早市 \u0026 黑猫寄箱备现金）",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c2-2",
+                                           "text":  "整理 Day 3–5 轻装双肩包（充电宝/护照随身）",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c2-3",
+                                           "text":  "核对松本酒店英文地址与入住拼音姓名",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i2-1",
+                                       "type":  "dining",
+                                       "time":  "07:30",
+                                       "endTime":  "08:45",
+                                       "title":  "柳桥中央市场早市（海鲜丼 / 拉面）",
+                                       "status":  "无需预定",
+                                       "location":  "Yanagibashi Central Market, Nagoya",
+                                       "localAddress":  "柳橋中央市場（マルナカ食品センター）\n愛知県名古屋市中村区名駅4-15-2",
+                                       "hours":  "05:00–10:00 前后",
+                                       "closedDays":  [
+                                                          "周三",
+                                                          "周日"
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "08:00 前逛早市，避周三/周日，多为现金结算。",
+                                       "menuId":  "nagoya_yanagibashi",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i2-2",
+                                       "type":  "activity",
+                                       "time":  "09:30",
+                                       "endTime":  "12:15",
+                                       "title":  "丰田产业技术纪念馆",
+                                       "status":  "计划中",
+                                       "location":  "Toyota Commemorative Museum of Industry and Technology",
+                                       "localAddress":  "トヨタ産業技術記念館\n愛知県名古屋市西区則武新町4-1-35",
+                                       "hours":  "09:30–17:00",
+                                       "closedDays":  [
+                                                          "周一"
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "预留 2.5–3 小时，避周一公休；紧邻 AEON STYLE 则武花园店，雨天可无缝衔接。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i2-3",
+                                       "type":  "activity",
+                                       "time":  "14:00",
+                                       "endTime":  "15:15",
+                                       "title":  "名古屋市市政资料馆（大正红砖旧法院）",
+                                       "status":  "计划中",
+                                       "location":  "Nagoya City Archives",
+                                       "localAddress":  "名古屋市市政資料館\n愛知県名古屋市東区白壁1-3",
+                                       "hours":  "09:00–17:00",
+                                       "closedDays":  [
+                                                          "周一"
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "免费入馆，经典大正红砖建筑，避周一公休。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i2-4",
+                                       "type":  "activity",
+                                       "time":  "15:45",
+                                       "endTime":  "17:30",
+                                       "title":  "四间道 \u0026 圆顿寺商店街",
+                                       "status":  "计划中",
+                                       "location":  "Shikemichi Street, Nagoya",
+                                       "localAddress":  "四間道・円頓寺商店街\n愛知県名古屋市西区那古野",
+                                       "hours":  "全天（小店多至 18:00）",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "晴天顺路慢逛；雨天删除露天四间道，改走全顶棚圆顿寺拱廊。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i2-5",
+                                       "type":  "dining",
+                                       "time":  "18:30",
+                                       "endTime":  "20:00",
+                                       "title":  "名古屋本地晚餐（鳗鱼饭三吃 / 味噌猪排）",
+                                       "status":  "无需预定",
+                                       "location":  "Nagoya Station",
+                                       "localAddress":  "名古屋駅 周辺（ひつまぶし・味噌かつ）",
+                                       "hours":  "11:00–21:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "饭后回前台或 7-Eleven 办理黑猫宅急便（两只 24 寸箱直寄松本酒店，指定 Day 5 送达）。",
+                                       "menuId":  "nagoya_hitsumabushi",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+                                     {
+                                         "id":  "b2-1",
+                                         "type":  "activity",
+                                         "tag":  "雨天动线",
+                                         "title":  "AEON STYLE 则武花园店 \u0026 圆顿寺全顶棚拱廊",
+                                         "location":  "AEON STYLE Nagoya Noritake",
+                                         "localAddress":  "イオンスタイル 名古屋則武\n愛知県名古屋市西区則武新町3-1-17",
+                                         "hours":  "08:00–22:00",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "紧邻丰田产业技术纪念馆，雨天延长室内采买与逛拱廊时间，零淋雨。"
+                                     }
+                                 ],
+                     "luggageStatus":  "连住不换房；当晚办唯一1次黑猫宅急便（前台或7-Eleven，用粉红现付运单全英文填写），两箱直寄松本酒店并指定Day 5送达",
+                     "estimatedSteps":  "9,000-12,000",
+                     "elasticGroup":  "名古屋市区弹性",
+                     "antigravityNotes":  "【晴雨切换】晴天：顺路走露天四间道；雨天：删四间道，全程走室内/顶棚动线（柳桥市场顶棚→丰田馆→AEON STYLE→市政资料馆→圆顿寺拱廊）。",
+                     "weatherPlans":  {
+                                          "sunny":  "柳桥中央市场 → 丰田产业技术纪念馆 → 市政资料馆 → 露天慢逛四间道与圆顿寺商店街",
+                                          "light_rain":  "删除露天四间道，全程走顶棚/室内动线（柳桥市场顶棚→丰田馆→AEON STYLE→市政资料馆→圆顿寺拱廊）",
+                                          "heavy_rain":  "删除露天四间道，拉长丰田馆与AEON STYLE采买时间，全程室内/地下与顶棚衔接"
+                                      }
+                 },
+                 {
+                     "id":  "day-3",
+                     "date":  "",
+                     "weekday":  "周日",
+                     "overnightCity":  "郡上八幡（1晚）",
+                     "title":  "直达郡上八幡 · 登城与水巷",
+                     "hotel":  {
+                                   "none":  false,
+                                   "name":  "郡上八幡老街传统旅馆（吉田屋 / 三原屋候选）",
+                                   "status":  "待订",
+                                   "checkIn":  "15:00",
+                                   "checkOut":  "10:00",
+                                   "code":  "",
+                                   "location":  "Gujo Hachiman Jokamachi Plaza",
+                                   "localAddress":  "郡上八幡 城下町プラザ\n岐阜県郡上市八幡町殿町69",
+                                   "mapUrl":  "",
+                                   "note":  "建议订一泊二食（老街 17:00 后多打烊）；10:00 退房、15:00 入住较严格。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c3-1",
+                                           "text":  "轻便双肩包（仅带 Day 3–5 换洗）",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c3-2",
+                                           "text":  "折叠伞 / 防滑鞋（小雨逛石板水巷）",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i3-1",
+                                       "type":  "transport",
+                                       "mode":  "巴士",
+                                       "time":  "08:40",
+                                       "endTime":  "10:15",
+                                       "title":  "岐阜巴士 名古屋—郡上八幡直达线",
+                                       "status":  "未买",
+                                       "fromLocation":  "Meitetsu Bus Center Nagoya",
+                                       "toLocation":  "Gujo Hachiman Jokamachi Plaza",
+                                       "fromLabel":  "名铁巴士中心",
+                                       "toLabel":  "城下町 Plaza",
+                                       "localAddress":  "名鉄バスセンター → 郡上八幡城下町プラザ",
+                                       "code":  "",
+                                       "seat":  "直达免换乘",
+                                       "mapUrl":  "",
+                                       "note":  "约 1 小时 35 分直抵镇内，约 ¥2,400–¥2,600/人；备选高山/白川乡高速巴士至郡上八幡 IC。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i3-2",
+                                       "type":  "activity",
+                                       "time":  "10:30",
+                                       "endTime":  "13:30",
+                                       "title":  "郡上八幡城（晴天步行20分登城）",
+                                       "status":  "计划中",
+                                       "location":  "Gujo Hachiman Castle",
+                                       "localAddress":  "郡上八幡城\n岐阜県郡上市八幡町柳町一の平659",
+                                       "hours":  "09:00–17:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "先在城下町 Plaza 寄小包吃午饭；小雨/大雨略过登城爬坡。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i3-3",
+                                       "type":  "activity",
+                                       "time":  "15:00",
+                                       "endTime":  "17:30",
+                                       "title":  "宗祇水 · いがわ小径 · 传统水舟",
+                                       "status":  "计划中",
+                                       "location":  "Sogisui Spring, Gujo Hachiman",
+                                       "localAddress":  "宗祇水・いがわ小径\n岐阜県郡上市八幡町本町",
+                                       "hours":  "全天开放",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "15:00 准点办入住后傍晚慢逛水巷，小雨石板反光也很出片。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i3-4",
+                                       "type":  "dining",
+                                       "time":  "18:00",
+                                       "endTime":  "19:30",
+                                       "title":  "旅馆一泊二食晚餐",
+                                       "status":  "待预定",
+                                       "location":  "Gujo Hachiman Jokamachi Plaza",
+                                       "localAddress":  "郡上八幡 宿泊旅館（1泊2食）",
+                                       "hours":  "按旅馆约定时间",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "老街 17:00 后大多打烊，务必订含早晚餐。",
+                                       "menuId":  "",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+                                     {
+                                         "id":  "b3-1",
+                                         "type":  "activity",
+                                         "tag":  "大雨避雨",
+                                         "title":  "郡上八幡博览馆 \u0026 老街茶室",
+                                         "location":  "Gujo Hachiman Hakurankan",
+                                         "localAddress":  "郡上八幡博覧館\n岐阜県郡上市八幡町殿町50",
+                                         "hours":  "09:00–17:00",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "大雨时进馆避雨看郡上舞演示，或茶室小坐等 15:00 入住。"
+                                     }
+                                 ],
+                     "luggageStatus":  "仅背轻便双肩包；早退房出发→10:15到镇先寄包→15:00办入住（大箱在黑猫运输中）",
+                     "estimatedSteps":  "9,000-11,500",
+                     "elasticGroup":  "郡上八幡-平汤过渡组",
+                     "antigravityNotes":  "【晴雨切换】晴天：步行20分登郡上八幡城；小雨：砍掉登城爬坡，撑伞慢逛宗祇水与反光石板水巷；大雨：进郡上八幡博览馆或老街茶室避雨，15:00准点入住旅馆。",
+                     "weatherPlans":  {
+                                          "sunny":  "08:40名铁直达巴士赴郡上八幡 → 步行20分登郡上八幡城俯瞰秋叶 → 傍晚逛宗祇水与水舟",
+                                          "light_rain":  "取消登城爬坡（湿滑多雾），撑伞慢逛宗祇水、いがわ小径反光石板水巷与老店",
+                                          "heavy_rain":  "进郡上八幡博览馆或老街茶室避雨，15:00准点入住传统旅馆休整"
+                                      }
+                 },
+                 {
+                     "id":  "day-4",
+                     "date":  "",
+                     "weekday":  "周一（平日）",
+                     "overnightCity":  "平汤温泉（1晚）",
+                     "title":  "清晨郡上 · 转场高山 → 平汤温泉",
+                     "hotel":  {
+                                   "none":  false,
+                                   "name":  "平汤温泉旅馆（平汤之森木屋 / 荣太郎 / 平汤馆）",
+                                   "status":  "待订",
+                                   "checkIn":  "15:00",
+                                   "checkOut":  "10:00",
+                                   "code":  "",
+                                   "location":  "Hirayu Onsen Bus Terminal",
+                                   "localAddress":  "平湯バスターミナル（徒歩5–8分圏内）\n岐阜県高山市奥飛騨温泉郷平湯",
+                                   "mapUrl":  "",
+                                   "note":  "卡周一平日控在 2000 元内；必选 1 泊 2 食（无连锁便利店）；现场另收税约 700–900 日元/双人。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c4-1",
+                                           "text":  "现金（老街打车约10分至IC \u0026 入汤税）",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c4-2",
+                                           "text":  "核对次日上高地返程 Alpico 余票",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i4-1",
+                                       "type":  "activity",
+                                       "time":  "07:00",
+                                       "endTime":  "08:00",
+                                       "title":  "清晨独占无人郡上水巷",
+                                       "status":  "计划中",
+                                       "location":  "Igawa Komichi, Gujo Hachiman",
+                                       "localAddress":  "いがわ小径\n岐阜県郡上市八幡町殿町",
+                                       "hours":  "全天开放",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "10:00 退房；注意 10:15–11:00 间无车，10:30–10:45 老街打车约 10 分钟至郡上八幡 IC。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i4-2",
+                                       "type":  "transport",
+                                       "mode":  "巴士",
+                                       "time":  "11:06",
+                                       "endTime":  "12:20",
+                                       "title":  "高速巴士 郡上八幡 IC → 高山（备选 11:15→12:33）",
+                                       "status":  "未买",
+                                       "fromLocation":  "Gujo Hachiman IC",
+                                       "toLocation":  "Takayama Nohi Bus Center",
+                                       "fromLabel":  "郡上八幡 IC",
+                                       "toLabel":  "高山浓飞巴士中心",
+                                       "localAddress":  "郡上八幡IC → 高山濃飛バスセンター",
+                                       "code":  "",
+                                       "seat":  "",
+                                       "mapUrl":  "",
+                                       "note":  "若未赶上 11:06 可乘 11:15 班次（12:33 抵高山）。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i4-3",
+                                       "type":  "dining",
+                                       "time":  "12:30",
+                                       "endTime":  "14:20",
+                                       "title":  "高山衔接二选一（简餐赶13:40 / 飞驒牛搭14:40）",
+                                       "status":  "无需预定",
+                                       "location":  "Takayama Station",
+                                       "localAddress":  "高山駅 周辺（飛騨牛グルメ）\n岐阜県高山市花里町",
+                                       "hours":  "11:00–15:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "A. 不堂食买便当赶 13:40 浓飞巴士（14:40 抵平汤，晴天可走平汤大瀑布）；B. 吃飞驒牛改搭 14:40（15:40 抵平汤）。",
+                                       "menuId":  "takayama_hidagyu",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i4-4",
+                                       "type":  "transport",
+                                       "mode":  "巴士",
+                                       "time":  "13:40",
+                                       "endTime":  "14:40",
+                                       "title":  "浓飞巴士 高山 → 平汤温泉（方案B 14:40→15:40）",
+                                       "status":  "未买",
+                                       "fromLocation":  "Takayama Nohi Bus Center",
+                                       "toLocation":  "Hirayu Onsen Bus Terminal",
+                                       "fromLabel":  "高山巴士中心",
+                                       "toLabel":  "平汤温泉总站",
+                                       "localAddress":  "高山濃飛バスセンター → 平湯バスターミナル",
+                                       "code":  "",
+                                       "seat":  "",
+                                       "mapUrl":  "",
+                                       "note":  "14:40 抵平汤后若天晴可顺走平汤大瀑布林间步道（往返约 4km / 1.5h）。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i4-5",
+                                       "type":  "dining",
+                                       "time":  "18:00",
+                                       "endTime":  "19:30",
+                                       "title":  "平汤温泉旅馆 · 森林露天汤 \u0026 一泊二食",
+                                       "status":  "待预定",
+                                       "location":  "Hirayu Onsen",
+                                       "localAddress":  "平湯温泉 宿泊旅館（1泊2食・貸切風呂）",
+                                       "hours":  "按旅馆约定",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "平汤无连锁便利店，晚饭必选温泉旅馆一泊二食；今晚查明早 Alpico 返程余票。",
+                                       "menuId":  "",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+                                     {
+                                         "id":  "b4-1",
+                                         "type":  "activity",
+                                         "tag":  "大雨室内",
+                                         "title":  "高山阵屋（室内历史官邸）",
+                                         "location":  "Takayama Jinya",
+                                         "localAddress":  "高山陣屋\n岐阜県高山市八軒町1-5",
+                                         "hours":  "08:45–17:00",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "大雨跳过室外老街，改逛室内高山阵屋或酒造试饮。"
+                                     },
+                                     {
+                                         "id":  "b4-2",
+                                         "type":  "activity",
+                                         "tag":  "晴天顺走",
+                                         "title":  "平汤大瀑布（林间步道约4km/1.5h）",
+                                         "location":  "Hirayu Great Falls",
+                                         "localAddress":  "平湯大滝\n岐阜県高山市奥飛騨温泉郷平湯",
+                                         "hours":  "全天开放",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "若选方案 A 于 14:40 抵平汤且天晴，趁日落前轻走往返。"
+                                     }
+                                 ],
+                     "luggageStatus":  "轻装双肩包；10:00退房→高山站按方案简餐直转或存包吃午饭→15:00前后进房泡汤",
+                     "estimatedSteps":  "5,000-8,000",
+                     "elasticGroup":  "郡上八幡-平汤过渡组",
+                     "antigravityNotes":  "【晴雨切换】晴天：若选方案A于14:40抵平汤，可顺走平汤大瀑布林间步道（约4km/1.5h）；大雨：高山跳过室外老街改逛室内高山阵屋/酒造，或早进平汤在带屋檐露天汤听雨泡温泉。",
+                     "weatherPlans":  {
+                                          "sunny":  "清晨逛水巷 → 11:06/11:15巴士赴高山 → 选方案A简餐赶13:40车(14:40抵平汤)可顺走平汤大瀑布(约4km/1.5h)",
+                                          "light_rain":  "选方案B高山从容吃飞驒牛后搭14:40车(15:40抵平汤)，入住后直接泡森林露天汤",
+                                          "heavy_rain":  "高山跳过室外老街改逛室内高山阵屋或酒造试饮，或早进平汤在带屋檐露天汤听雨泡温泉"
+                                      }
+                 },
+                 {
+                     "id":  "day-5",
+                     "date":  "",
+                     "weekday":  "周二（错峰工作日）",
+                     "overnightCity":  "松本（连住第1晚）",
+                     "title":  "上高地轻徒步 · 巴士+私铁抵松本",
+                     "hotel":  {
+                                   "none":  false,
+                                   "name":  "JR松本站东口（お城口）步行3–5分内酒店",
+                                   "status":  "待订",
+                                   "checkIn":  "15:00",
+                                   "checkOut":  "11:00",
+                                   "code":  "",
+                                   "location":  "Matsumoto Station Castle Exit",
+                                   "localAddress":  "JR松本駅 お城口（東口）\n長野県松本市深志1-1-1",
+                                   "mapUrl":  "",
+                                   "note":  "需提前邮件确认免费代收黑猫宅急便（今日抵店取回两只 24 寸大箱合体）；备注高楼层远离铁轨。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c5-1",
+                                           "text":  "现金（Alpico 上高地线私铁不支持 Suica/ICOCA！）",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c5-2",
+                                           "text":  "防风外套 / 防水徒步鞋 / 保温杯",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c5-3",
+                                           "text":  "确认 Alpico 预约制返程巴士凭证（末班 17:55）",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i5-1",
+                                       "type":  "transport",
+                                       "mode":  "接驳车",
+                                       "time":  "08:00",
+                                       "endTime":  "08:25",
+                                       "title":  "平汤 → 上高地大正池（免预约环保接驳车）",
+                                       "status":  "无需预定",
+                                       "fromLocation":  "Hirayu Onsen Bus Terminal",
+                                       "toLocation":  "Taisho Pond, Kamikochi",
+                                       "fromLabel":  "平汤温泉总站",
+                                       "toLabel":  "上高地大正池",
+                                       "localAddress":  "平湯バスターミナル → 大正池（上高地）",
+                                       "code":  "",
+                                       "seat":  "免预约",
+                                       "mapUrl":  "",
+                                       "note":  "约 25 分钟直达大正池下车开始顺坡轻徒步；河童桥巴士站可存双肩包（17:00 前取）。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i5-2",
+                                       "type":  "activity",
+                                       "time":  "08:30",
+                                       "endTime":  "12:30",
+                                       "title":  "上高地全线轻徒步（大正池→河童桥→明神池折返）",
+                                       "status":  "计划中",
+                                       "location":  "Kappa Bridge, Kamikochi",
+                                       "localAddress":  "上高地 河童橋・明神池\n長野県松本市安曇上高地",
+                                       "hours":  "全天开放",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "大正池→田代池(20分)→河童桥(50分)→明神池(60分)折返(50分)，共 3.5–4h；小雨走完河童桥即撤。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i5-3",
+                                       "type":  "transport",
+                                       "mode":  "巴士+私铁",
+                                       "time":  "14:45",
+                                       "endTime":  "16:40",
+                                       "title":  "Alpico 预约巴士 → 新岛岛换私铁 → 松本",
+                                       "status":  "待预定",
+                                       "fromLocation":  "Kamikochi Bus Terminal",
+                                       "toLocation":  "Matsumoto Station",
+                                       "fromLabel":  "上高地总站",
+                                       "toLabel":  "松本站（经新岛岛）",
+                                       "localAddress":  "上高地バスターミナル → 新島々駅 → 松本駅",
+                                       "code":  "",
+                                       "seat":  "须提前预约",
+                                       "mapUrl":  "",
+                                       "note":  "返程无直达巴士！须预约「上高地→新岛岛」巴士(65分)并勾选下车点「松本站」，换乘 Alpico 上高地线私铁(30分，不支持 Suica/ICOCA)。¥3,710–¥3,810/人（两人约 ¥7,420–¥7,620），末班 17:55。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i5-4",
+                                       "type":  "dining",
+                                       "time":  "18:00",
+                                       "endTime":  "19:30",
+                                       "title":  "松本本地晚餐（前台取黑猫大箱后休整）",
+                                       "status":  "无需预定",
+                                       "location":  "Matsumoto Station Castle Exit",
+                                       "localAddress":  "JR松本駅 お城口 周辺",
+                                       "hours":  "17:00–22:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "约 16:30–17:30 抵松本直接入住，领取两个 24 寸大箱合体。",
+                                       "menuId":  "matsumoto_soba",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+                                     {
+                                         "id":  "b5-1",
+                                         "type":  "activity",
+                                         "tag":  "大雨改期",
+                                         "title":  "平汤直达松本巴士（放弃当天进山）",
+                                         "location":  "Hirayu Onsen Bus Terminal",
+                                         "localAddress":  "平湯バスターミナル → 松本バスターミナル",
+                                         "hours":  "08:55 / 12:55 / 14:55 发车（约 1h25m）",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "大雨/大风直接 10:00 退房坐直达巴士赴松本切室内行程，择晴日(Day 6/7)再从松本补进上高地。"
+                                     }
+                                 ],
+                     "luggageStatus":  "08:00早退房；河童桥巴士站可存双肩包(17:00前取)；约16:30-17:30抵松本直接入住，前台领取两个24寸大箱合体",
+                     "estimatedSteps":  "16,000-19,000",
+                     "elasticGroup":  "Day 5-7 上高地与松本联动组",
+                     "antigravityNotes":  "【Day 5-7天气联动】晴天：走大正池→河童桥→明神池全线(3.5-4h)；小雨：只走大正池→河童桥精华木栈道(1.5-2h)，咖啡馆暖身后提早撤离；大雨/大风：放弃当天进山，10:00退房后平汤坐直达巴士赴松本切室内行程，晴日(Day 6/7)再从松本补进上高地（前晚查Alpico官网返程余票）。",
+                     "weatherPlans":  {
+                                          "sunny":  "08:00免预约接驳车进上高地，走大正池→田代池→河童桥→明神池折返(3.5-4h)，预约巴士至新岛岛站换Alpico私铁抵松本",
+                                          "light_rain":  "缩线只走大正池→河童桥精华木栈道(1.5-2h)，河童桥咖啡馆暖身后提早撤离赴松本",
+                                          "heavy_rain":  "放弃当天进山，10:00退房后在平汤搭直达巴士(08:55/12:55/14:55，约1h25m)赴松本切室内行程，晴日(Day 6/7)再补进上高地（前晚查Alpico官网余票）"
+                                      }
+                 },
+                 {
+                     "id":  "day-6",
+                     "date":  "",
+                     "weekday":  "周三",
+                     "overnightCity":  "松本（连住第2晚）",
+                     "title":  "松本城 · 中町通 · 休整回血",
+                     "hotel":  {
+                                   "none":  false,
+                                   "name":  "同 Day 5（连住不换房）",
+                                   "status":  "待订",
+                                   "checkIn":  "连住",
+                                   "checkOut":  "连住",
+                                   "code":  "",
+                                   "location":  "Matsumoto Station Castle Exit",
+                                   "localAddress":  "JR松本駅 お城口",
+                                   "mapUrl":  "",
+                                   "note":  "连住不换房，零搬箱压力。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c6-1",
+                                           "text":  "前晚看天气预报决定 Day 6/7 是否互换",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i6-1",
+                                       "type":  "activity",
+                                       "time":  "10:00",
+                                       "endTime":  "11:45",
+                                       "title":  "国宝松本城（黑瓦天守阁）",
+                                       "status":  "计划中",
+                                       "location":  "Matsumoto Castle",
+                                       "localAddress":  "国宝 松本城\n長野県松本市丸の内4-1",
+                                       "hours":  "08:30–17:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "距松本站步行 12–15 分钟平路；若 Day 6 晴 / Day 7 雨则将安昙野骑行提前至今日。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i6-2",
+                                       "type":  "dining",
+                                       "time":  "12:15",
+                                       "endTime":  "13:30",
+                                       "title":  "信州手打荞麦面 / 松本名物山贼烧",
+                                       "status":  "无需预定",
+                                       "location":  "Nakamachi Street, Matsumoto",
+                                       "localAddress":  "中町通り・縄手通り 周辺（信州そば・山賊焼き）",
+                                       "hours":  "11:00–15:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "冷荞麦吃完别忘了加桌上壶里的荞麦汤（そば湯）。",
+                                       "menuId":  "matsumoto_soba",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i6-3",
+                                       "type":  "activity",
+                                       "time":  "14:00",
+                                       "endTime":  "17:00",
+                                       "title":  "中町通手工艺老街 \u0026 绳手通 \u0026 独立咖啡馆",
+                                       "status":  "计划中",
+                                       "location":  "Nakamachi Street, Matsumoto",
+                                       "localAddress":  "中町通り・縄手通り\n長野県松本市中央",
+                                       "hours":  "10:00–18:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "回血慢节奏逛街喝咖啡。",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+                                     {
+                                         "id":  "b6-1",
+                                         "type":  "activity",
+                                         "tag":  "大雨室内",
+                                         "title":  "松本市美术馆（草间弥生）+ 旧开智学校",
+                                         "location":  "Matsumoto City Museum of Art",
+                                         "localAddress":  "松本市美術館\n長野県松本市中央4-2-22",
+                                         "hours":  "09:00–17:00",
+                                         "closedDays":  [
+                                                            "周一"
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "草间弥生常设展必看，顺路可去旧开智学校与珈琲まるも。"
+                                     },
+                                     {
+                                         "id":  "b6-2",
+                                         "type":  "activity",
+                                         "tag":  "大雨温泉",
+                                         "title":  "浅间温泉日归汤（巴士 20 分）",
+                                         "location":  "Asama Onsen, Matsumoto",
+                                         "localAddress":  "浅間温泉（日帰り温泉）\n長野県松本市浅間温泉",
+                                         "hours":  "视具体汤屋",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "松本站前搭巴士约 20 分钟即可泡温泉解乏。"
+                                     }
+                                 ],
+                     "luggageStatus":  "连住不换房，零搬箱压力",
+                     "estimatedSteps":  "8,500-10,500",
+                     "elasticGroup":  "Day 5-7 上高地与松本联动组",
+                     "antigravityNotes":  "【Day 6-7松本弹性两日】前晚看预报动态分配：哪天晴就把安昙野骑行放哪天；大雨日专注室内（松本市美术馆+旧开智学校+珈琲まるも+浅间温泉日归汤）；若Day 5因大雨跳过上高地，择晴日补进。",
+                     "weatherPlans":  {
+                                          "sunny":  "常规休整日逛松本城+中町通/绳手通；若预报Day 6晴/Day 7雨，将安昙野骑行提前至此日（或补进上高地）",
+                                          "light_rain":  "逛松本城下町咖啡馆与老街，或与Day 7奈良井宿小雨徒步互换",
+                                          "heavy_rain":  "全程室内：松本市美术馆（草间弥生）+ 旧开智学校 + 中町通民艺店/珈琲まるも + 巴士20分赴浅间温泉泡日归汤"
+                                      }
+                 },
+                 {
+                     "id":  "day-7",
+                     "date":  "",
+                     "weekday":  "周四",
+                     "overnightCity":  "松本（连住第3晚）",
+                     "title":  "安昙野电助力骑行 / 奈良井宿徒步",
+                     "hotel":  {
+                                   "none":  false,
+                                   "name":  "同 Day 5（连住不换房）",
+                                   "status":  "待订",
+                                   "checkIn":  "连住",
+                                   "checkOut":  "明日 10:00",
+                                   "code":  "",
+                                   "location":  "Matsumoto Station Castle Exit",
+                                   "localAddress":  "JR松本駅 お城口",
+                                   "mapUrl":  "",
+                                   "note":  "连住不换房，两个 24 寸箱锁在房间轻装日归。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c7-1",
+                                           "text":  "晴天骑车带墨镜/防风外套，小雨带伞/徒步鞋",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i7-1",
+                                       "type":  "transport",
+                                       "mode":  "电车+骑行",
+                                       "time":  "09:00",
+                                       "endTime":  "09:30",
+                                       "title":  "JR 大糸线 松本 → 穗高站（租电助力车）",
+                                       "status":  "无需预定",
+                                       "fromLocation":  "Matsumoto Station",
+                                       "toLocation":  "Hotaka Station",
+                                       "fromLabel":  "松本站",
+                                       "toLabel":  "穗高站",
+                                       "localAddress":  "JR大糸線 穂高駅\n長野県安曇野市穂高",
+                                       "code":  "",
+                                       "seat":  "自由席 ¥350",
+                                       "mapUrl":  "",
+                                       "note":  "晴天首选！单程 30 分 ¥350 + 电助力车约 ¥1,200–¥2,000/人（两人合计约 ¥3,800–¥5,400）。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i7-2",
+                                       "type":  "dining",
+                                       "time":  "10:15",
+                                       "endTime":  "12:00",
+                                       "title":  "大王山葵农场 \u0026 现磨生山葵盖饭",
+                                       "status":  "无需预定",
+                                       "location":  "Daio Wasabi Farm, Azumino",
+                                       "localAddress":  "大王わさび農場\n長野県安曇野市穂高3640",
+                                       "hours":  "09:00–17:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "新鲜生山葵常在午间售罄，建议上午先逛农场抢吃！",
+                                       "menuId":  "azumino_wasabi",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i7-3",
+                                       "type":  "activity",
+                                       "time":  "13:00",
+                                       "endTime":  "16:30",
+                                       "title":  "碌山美术馆 · 穗高神社 · 安昙野田园骑行",
+                                       "status":  "计划中",
+                                       "location":  "Rokuzan Art Museum, Azumino",
+                                       "localAddress":  "碌山美術館・穂高神社\n長野県安曇野市穂高5095-1",
+                                       "hours":  "09:00–17:00",
+                                       "closedDays":  [
+                                                          "周一"
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "下午乡野小路骑行与咖啡小店，随时搭 JR 返松本。",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+                                     {
+                                         "id":  "b7-1",
+                                         "type":  "activity",
+                                         "tag":  "小雨首选徒步",
+                                         "title":  "奈良井宿 + 鸟居峠古道 6km（至薮原站）",
+                                         "location":  "Narai-juku, Nagano",
+                                         "localAddress":  "奈良井宿（JR中央本線）\n長野県塩尻市奈良井",
+                                         "hours":  "全天开放",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "JR 中央本线 45 分直达江户 1km 古驿道，可翻越鸟居峠 6km 至薮原站直接搭 JR 返松本。"
+                                     },
+                                     {
+                                         "id":  "b7-2",
+                                         "type":  "activity",
+                                         "tag":  "大雨室内",
+                                         "title":  "松本市美术馆 + 旧开智学校 + 浅间温泉（同 Day 6）",
+                                         "location":  "Matsumoto City Museum of Art",
+                                         "localAddress":  "松本市美術館・旧開智学校・珈琲まるも",
+                                         "hours":  "09:00–17:00",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "遇大雨切换全市内动线并泡浅间温泉。"
+                                     }
+                                 ],
+                     "luggageStatus":  "连住不换房，两个24寸箱锁在房间",
+                     "estimatedSteps":  "6,500-10,500（骑行/奈良井）",
+                     "elasticGroup":  "Day 5-7 上高地与松本联动组",
+                     "antigravityNotes":  "【天气三档策略】晴天→骑车(安昙野，高能见度看常念岳山脊)；小雨→徒步(首选奈良井宿+鸟居峠约6km古道，次选马笼→妻笼但注意石板路滑)；大雨→室内(松本市美术馆+旧开智学校+浅间温泉)。可与Day 6按预报互换，也可砍掉此日压缩为11天。",
+                     "weatherPlans":  {
+                                          "sunny":  "【首选骑车】安昙野：JR大糸线30分抵穗高站(¥350)→租电助力车逛大王山葵农场、碌山美术馆、穗高神社与田园小店（两人交通+租车约¥3,800-¥5,400）",
+                                          "light_rain":  "【首选徒步】奈良井宿：JR中央本线45分直达江户1km古驿道，可延伸翻越鸟居峠徒步6km至薮原站搭JR返松本（备选马笼→妻笼但注意石板路滑与16:00特急）",
+                                          "heavy_rain":  "【切室内】同Day 6室内方案（松本市美术馆 + 旧开智学校 + 珈琲まるも + 浅间温泉日归汤）"
+                                      }
+                 },
+                 {
+                     "id":  "day-8",
+                     "date":  "",
+                     "weekday":  "周五",
+                     "overnightCity":  "富山（连住第1晚）",
+                     "title":  "北上富山 · 玻璃美术馆 / 顺光抢立山",
+                     "hotel":  {
+                                   "none":  false,
+                                   "name":  "JR富山站南北口步行3–5分内（如 Hotel Vischio Toyama）",
+                                   "status":  "待订",
+                                   "checkIn":  "15:00",
+                                   "checkOut":  "11:00",
+                                   "code":  "",
+                                   "location":  "Hotel Vischio Toyama",
+                                   "localAddress":  "ホテルヴィスキオ富山（JR富山駅直結）\n富山県富山市明輪町1-231",
+                                   "mapUrl":  "",
+                                   "note":  "车站即枢纽，雨天逛街与换乘电车最省力。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c8-1",
+                                           "text":  "10:00 退房将 24 寸箱免费暂存松本前台",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c8-2",
+                                           "text":  "查 Day 8/9 立山能见度决定是否抢今天下午雨晴海岸",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i8-1",
+                                       "type":  "transport",
+                                       "mode":  "特急+新干线",
+                                       "time":  "12:00",
+                                       "endTime":  "14:40",
+                                       "title":  "JR 特急信浓号 → 长野换北陆新干线 → 富山",
+                                       "status":  "待预定",
+                                       "fromLocation":  "Matsumoto Station",
+                                       "toLocation":  "Toyama Station",
+                                       "fromLabel":  "松本站",
+                                       "toLabel":  "富山站（经长野）",
+                                       "localAddress":  "松本駅 → 長野駅（北陸新幹線）→ 富山駅",
+                                       "code":  "",
+                                       "seat":  "24寸箱免约特大行李席",
+                                       "mapUrl":  "",
+                                       "note":  "信浓号约 50 分 → 长野同站电梯换北陆新干线约 45 分。若 Day 8 晴 / Day 9 雨，可提早至上午出发。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i8-2",
+                                       "type":  "activity",
+                                       "time":  "15:30",
+                                       "endTime":  "18:00",
+                                       "title":  "富山市玻璃美术馆（隈研吾设计）",
+                                       "status":  "计划中",
+                                       "location":  "Toyama Glass Art Museum",
+                                       "localAddress":  "富山市ガラス美術館（TOYAMAキラリ）\n富山県富山市西町5-1",
+                                       "hours":  "09:30–18:00（周五/六至 20:00）",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "注意：每月第 1 / 第 3 个周三公休；今日周五延长至 20:00。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i8-3",
+                                       "type":  "dining",
+                                       "time":  "18:30",
+                                       "endTime":  "20:00",
+                                       "title":  "富山站 きときと市场（白虾亭 / すし玉）",
+                                       "status":  "无需预定",
+                                       "location":  "Kitokito Market Toya Marche",
+                                       "localAddress":  "きときと市場とやマルシェ\n富山県富山市明輪町1-220",
+                                       "hours":  "10:00–21:30",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "富山站直连不淋雨，必吃白虾天妇罗丼与红楚蟹回转寿司。",
+                                       "menuId":  "toyama_kitokito",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+                                     {
+                                         "id":  "b8-1",
+                                         "type":  "activity",
+                                         "tag":  "晴天提前冲",
+                                         "title":  "雨晴海岸（午后顺光看海上立山连峰）",
+                                         "location":  "Amaharashi Coast, Takaoka",
+                                         "localAddress":  "道の駅 雨晴（雨晴海岸）\n富山県高岡市太田24-74",
+                                         "hours":  "全天开放",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "若预报 Day 8 晴 / Day 9 阴雨，上午提早出发北上，直接把雨晴海岸提前至今日下午！"
+                                     },
+                                     {
+                                         "id":  "b8-2",
+                                         "type":  "activity",
+                                         "tag":  "顺路散步",
+                                         "title":  "富岩运河环水公园",
+                                         "location":  "Fugan Canal Kansui Park",
+                                         "localAddress":  "富岩運河環水公園\n富山県富山市湊入船町1",
+                                         "hours":  "全天开放",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "晴天傍晚从富山站步行即达，可看最美星巴克与立山余晖。"
+                                     }
+                                 ],
+                     "luggageStatus":  "10:00退房免费暂存前台→午饭后推箱上车→15:00前后落地直接入住",
+                     "estimatedSteps":  "7,500-9,500",
+                     "elasticGroup":  "Day 8-9 富山晴雨联动组",
+                     "antigravityNotes":  "【Day 8-9富山晴雨联动】雨晴海岸午后顺光看海上立山连峰最清晰。若预报Day 8晴、Day 9阴雨，果断把雨晴海岸提前到Day 8下午，把玻璃美术馆留给Day 9雨天。",
+                     "weatherPlans":  {
+                                          "sunny":  "若预报Day 8晴/Day 9雨，上午提早离开松本，下午抢顺光直奔雨晴海岸看立山连峰或富岩运河环水公园",
+                                          "light_rain":  "常规12:00北上，15:00入住后逛富山市玻璃美术馆（周五延长至20:00）+ 车站海鲜",
+                                          "heavy_rain":  "常规12:00北上，下午专注室内富山市玻璃美术馆（隈研吾木构中庭）与富山站きときと市场"
+                                      }
+                 },
+                 {
+                     "id":  "day-9",
+                     "date":  "",
+                     "weekday":  "周六",
+                     "overnightCity":  "富山（连住第2晚）",
+                     "title":  "雨晴海岸看立山 · 岩濑老街品酒",
+                     "hotel":  {
+                                   "none":  false,
+                                   "name":  "同 Day 8（连住不换房）",
+                                   "status":  "待订",
+                                   "checkIn":  "连住",
+                                   "checkOut":  "明日 10:00",
+                                   "code":  "",
+                                   "location":  "Hotel Vischio Toyama",
+                                   "localAddress":  "ホテルヴィスキオ富山",
+                                   "mapUrl":  "",
+                                   "note":  "连住不换房，按早起实时摄像头能见度调配上下午顺序。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c9-1",
+                                           "text":  "起床先查「道の駅 雨晴 ライブカメラ」实时摄像头",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i9-1",
+                                       "type":  "transport",
+                                       "mode":  "铁道",
+                                       "time":  "09:00",
+                                       "endTime":  "09:45",
+                                       "title":  "爱之风富山铁道 → 高冈换 JR 冰见线 → 雨晴站",
+                                       "status":  "无需预定",
+                                       "fromLocation":  "Toyama Station",
+                                       "toLocation":  "Amaharashi Station",
+                                       "fromLabel":  "富山站",
+                                       "toLabel":  "雨晴站（经高冈）",
+                                       "localAddress":  "富山駅 → 高岡駅（JR氷見線）→ 雨晴駅",
+                                       "code":  "",
+                                       "seat":  "",
+                                       "mapUrl":  "",
+                                       "note":  "爱之风富山铁道(18分)至高冈换 JR 冰见线(19分)抵雨晴站。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i9-2",
+                                       "type":  "activity",
+                                       "time":  "09:50",
+                                       "endTime":  "11:45",
+                                       "title":  "雨晴海岸（眺望海上 3000m 立山连峰）",
+                                       "status":  "计划中",
+                                       "location":  "Amaharashi Coast, Takaoka",
+                                       "localAddress":  "雨晴海岸・義経岩\n富山県高岡市太田",
+                                       "hours":  "全天开放",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "晴天必冲；小雨改去高冈金屋町铸铜老街；大雨去高冈国宝瑞龙寺。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i9-3",
+                                       "type":  "activity",
+                                       "time":  "14:00",
+                                       "endTime":  "17:00",
+                                       "title":  "复古路面电车 → 岩濑老街 \u0026 满寿泉立饮吧沙石",
+                                       "status":  "计划中",
+                                       "location":  "Iwase Old Town, Toyama",
+                                       "localAddress":  "岩瀬の古い町並み・沙石\n富山県富山市岩瀬大町",
+                                       "hours":  "10:00–17:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "搭复古路面电车(25分)可达；晴/小雨撑伞短距品清酒极有质感。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i9-4",
+                                       "type":  "dining",
+                                       "time":  "18:30",
+                                       "endTime":  "20:30",
+                                       "title":  "富山本地海鲜居酒屋（白虾 / 红楚蟹 / 刺身）",
+                                       "status":  "无需预定",
+                                       "location":  "Toyama Station",
+                                       "localAddress":  "富山駅 周辺 居酒屋（白えび・紅ズワイガニ）",
+                                       "hours":  "17:00–22:30",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "品尝秋季富山湾当季海味。",
+                                       "menuId":  "toyama_kitokito",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+                                     {
+                                         "id":  "b9-1",
+                                         "type":  "activity",
+                                         "tag":  "小雨老街",
+                                         "title":  "高冈金屋町铸铜老街",
+                                         "location":  "Kanayamachi, Takaoka",
+                                         "localAddress":  "高岡 金屋町\n富山県高岡市金屋町",
+                                         "hours":  "全天开放",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "高冈传统千本格子街道，小雨石板路氛围十足。"
+                                     },
+                                     {
+                                         "id":  "b9-2",
+                                         "type":  "activity",
+                                         "tag":  "大雨兜底",
+                                         "title":  "高冈国宝瑞龙寺（全木质回廊避雨） \u0026 富山县美术馆",
+                                         "location":  "Zuiryu-ji Temple, Takaoka",
+                                         "localAddress":  "国宝 高岡山 瑞龍寺\n富山県高岡市関本町35",
+                                         "hours":  "09:00–16:30",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "全木质回廊参观几乎不湿鞋，配合富山县美术馆/玻璃美术馆完成大雨室内线。"
+                                     }
+                                 ],
+                     "luggageStatus":  "连住不换房，按天气灵活调配上下午顺序",
+                     "estimatedSteps":  "8,500-11,500",
+                     "elasticGroup":  "Day 8-9 富山晴雨联动组",
+                     "antigravityNotes":  "【天气三档策略】晴天(立山露脸)：雨晴海岸+岩濑老街；小雨：高冈金屋町+岩濑老街(撑伞短距挪步品酒极有质感)；大雨：玻璃美术馆/富山县美术馆+高冈国宝瑞龙寺(木回廊全避雨)。",
+                     "weatherPlans":  {
+                                          "sunny":  "实时摄像头确认立山露脸→雨晴海岸看海上3000米立山雪山 + 另半天复古电车逛岩濑老街与满寿泉立饮吧",
+                                          "light_rain":  "高冈金屋町铸铜老街 + 复古电车逛岩濑老街（百年商宅+清酒立饮吧，撑伞短距挪步质感极佳）",
+                                          "heavy_rain":  "富山市玻璃美术馆/富山县美术馆 + 高冈国宝瑞龙寺（全木质回廊避雨几乎不湿鞋）+ 站内白虾/回转寿司"
+                                      }
+                 },
+                 {
+                     "id":  "day-10",
+                     "date":  "",
+                     "weekday":  "周日",
+                     "overnightCity":  "名古屋（连住第1晚）",
+                     "title":  "直达回名古屋 · 民宿买肉自炊",
+                     "hotel":  {
+                                   "none":  false,
+                                   "name":  "名古屋 Airbnb（带电梯 / 靠谱抽油烟机 / 近商超）",
+                                   "status":  "待订",
+                                   "checkIn":  "15:00",
+                                   "checkOut":  "10:00",
+                                   "code":  "",
+                                   "location":  "Nagoya Station",
+                                   "localAddress":  "名古屋 宿泊Airbnb（キッチン・エレベーター付）",
+                                   "mapUrl":  "",
+                                   "note":  "连住 2 晚，做寿喜烧几乎零油烟；无人退房日需去名古屋站存箱。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c10-1",
+                                           "text":  "10:00–11:00 退房将两箱免费暂存富山前台",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c10-2",
+                                           "text":  "列车上可备富山鳟鱼押寿司当便当",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i10-1",
+                                       "type":  "dining",
+                                       "time":  "11:00",
+                                       "endTime":  "12:30",
+                                       "title":  "富山海鲜早午饭",
+                                       "status":  "无需预定",
+                                       "location":  "Kitokito Market Toya Marche",
+                                       "localAddress":  "きときと市場とやマルシェ",
+                                       "hours":  "10:00–21:30",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "临走前再吃一顿白虾或回转寿司。",
+                                       "menuId":  "toyama_kitokito",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i10-2",
+                                       "type":  "transport",
+                                       "mode":  "特急/大巴",
+                                       "time":  "13:08",
+                                       "endTime":  "17:05",
+                                       "title":  "JR 特急飞驒 14 号 富山 → 名古屋（备选 13:18 大巴）",
+                                       "status":  "待预定",
+                                       "fromLocation":  "Toyama Station",
+                                       "toLocation":  "Nagoya Station",
+                                       "fromLabel":  "富山站",
+                                       "toLabel":  "名古屋站（零换乘）",
+                                       "localAddress":  "富山駅 → 名古屋駅（特急ひだ14号）",
+                                       "code":  "",
+                                       "seat":  "指定席 ¥7,590 / 自由席 ¥7,060",
+                                       "mapUrl":  "",
+                                       "note":  "二选一零换乘直达：A. JR 特急飞驒 14 号(13:08–17:05，峡谷景观)；B. 直达高速大巴(13:18–16:55，约 ¥4,000–¥5,800，箱放车底舱)。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i10-3",
+                                       "type":  "dining",
+                                       "time":  "18:30",
+                                       "endTime":  "20:30",
+                                       "title":  "傍晚超市买肉 → 民宿自炊和牛寿喜烧",
+                                       "status":  "无需预定",
+                                       "location":  "AEON STYLE Nagoya Noritake",
+                                       "localAddress":  "イオンスタイル / スギモト / ロピア（詳細は「周边」タブ）",
+                                       "hours":  "视商超营业时间",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "具体买肉地点与现金提醒见底部「周边 → 名古屋买肉自炊 \u0026 采买清单」。",
+                                       "menuId":  "",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+
+                                 ],
+                     "luggageStatus":  "10:00-11:00退房免费暂存前台→下午直达名古屋已过15:00直接入住",
+                     "estimatedSteps":  "5,000-7,000",
+                     "elasticGroup":  null,
+                     "antigravityNotes":  "",
+                     "weatherPlans":  null
+                 },
+                 {
+                     "id":  "day-11",
+                     "date":  "",
+                     "weekday":  "周一",
+                     "overnightCity":  "名古屋（连住第2晚）",
+                     "title":  "地下通道采购日 / 马笼→妻笼古道",
+                     "hotel":  {
+                                   "none":  false,
+                                   "name":  "同 Day 10（连住不换房）",
+                                   "status":  "待订",
+                                   "checkIn":  "连住",
+                                   "checkOut":  "明日 10:00",
+                                   "code":  "",
+                                   "location":  "Nagoya Station",
+                                   "localAddress":  "名古屋 宿泊Airbnb",
+                                   "mapUrl":  "",
+                                   "note":  "连住不换房，买满随时拎回民宿放。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c11-1",
+                                           "text":  "护照原件（退税购物必带）",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c11-2",
+                                           "text":  "若去 Lopia 千种店务必带现金与 100 日元硬币",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i11-1",
+                                       "type":  "activity",
+                                       "time":  "10:00",
+                                       "endTime":  "13:00",
+                                       "title":  "名站片区采购（高岛屋 / Gate Tower / Bic Camera）",
+                                       "status":  "计划中",
+                                       "location":  "JR Nagoya Takashimaya",
+                                       "localAddress":  "ジェイアール名古屋タカシマヤ・ビックカメラ西口",
+                                       "hours":  "10:00–20:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "全程地下通道无缝衔接不打伞；名铁百货本店与近铁 Passe 已于 2026 年 2 月底闭店，勿跑空。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i11-2",
+                                       "type":  "activity",
+                                       "time":  "14:00",
+                                       "endTime":  "17:30",
+                                       "title":  "荣商圈（松坂屋 / 名古屋荣三越 / LACHIC）",
+                                       "status":  "计划中",
+                                       "location":  "Matsuzakaya Nagoya",
+                                       "localAddress":  "松坂屋 名古屋店・LACHIC・名古屋栄三越",
+                                       "hours":  "10:00–20:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "地铁东山线 2 站 5 分钟直连；原松坂屋南馆 Yodobashi 已撤出，家电留给名站 Bic Camera。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i11-3",
+                                       "type":  "dining",
+                                       "time":  "18:30",
+                                       "endTime":  "20:30",
+                                       "title":  "杉本精肉店 / Lopia 和牛自炊 或 鳗鱼饭三吃",
+                                       "status":  "无需预定",
+                                       "location":  "Matsuzakaya Nagoya",
+                                       "localAddress":  "スギモト / ロピア / ひつまぶし",
+                                       "hours":  "至 20:00（19:00 后常打折）",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "party":  "2 位",
+                                       "note":  "高岛屋 B2 / 荣松坂屋 B1 杉本精肉店 19:00 后常有折扣。",
+                                       "menuId":  "nagoya_hitsumabushi",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+                                     {
+                                         "id":  "b11-1",
+                                         "type":  "activity",
+                                         "tag":  "晴天徒步备选",
+                                         "title":  "马笼宿 → 妻笼宿 8km 中山道古道（周一错峰）",
+                                         "location":  "Magome-juku, Gifu",
+                                         "localAddress":  "馬籠宿 → 妻籠宿（南木曽駅特急返程）",
+                                         "hours":  "南木曽返程特急 15:55 / 16:55 / 17:55",
+                                         "closedDays":  [
+
+                                                        ],
+                                         "mapUrl":  "",
+                                         "note":  "名古屋 JR 特急信浓号(50分)→中津川换巴士(25分/¥800)抵马笼；妻笼搭巴士(10分/¥300)→南木曽站乘特急(72分)返名。两人约 ¥13,060–¥15,180，比松本出发省半小时。"
+                                     }
+                                 ],
+                     "luggageStatus":  "连住不换房，买满随时拎回民宿放（若走备选则轻装双肩包往返）",
+                     "estimatedSteps":  "10,000-18,000",
+                     "elasticGroup":  "名古屋晴雨二选一",
+                     "antigravityNotes":  "【晴雨切换】晴天且Day 10晚+Day 12上午采购足够→启用马笼→妻笼轻徒步（从名古屋出发比松本单程省半小时、两人交通约¥13,060-¥15,180，且南木曽返程特急15:55/16:55/17:55连发三班、周一错峰）；雨天→全程地下通道无缝采购+杉本精肉店和牛寿喜烧。",
+                     "weatherPlans":  {
+                                          "sunny":  "若Day 10晚+Day 12上午采购足够，启用马笼宿→妻笼宿8km古道轻徒步（名古屋往返比松本省半小时，两人交通约¥13,060-¥15,180，南木曽返程特急15:55/16:55/17:55密集，周一错峰）",
+                                          "light_rain":  "切室内地下动线采购日（名站高岛屋/Gate Tower/Bic Camera + 地铁2站至荣松坂屋/三越/LACHIC）+ 杉本精肉店和牛自炊",
+                                          "heavy_rain":  "全程地下通道无缝采购日 + 和牛寿喜烧自炊（零淋雨）"
+                                      }
+                 },
+                 {
+                     "id":  "day-12",
+                     "date":  "",
+                     "weekday":  "周二",
+                     "overnightCity":  "返程回国",
+                     "title":  "退房存箱 · 补买伴手礼 · 返程",
+                     "hotel":  {
+                                   "none":  true,
+                                   "name":  "今日返程（无当晚住宿）",
+                                   "status":  "无需预定",
+                                   "checkIn":  "",
+                                   "checkOut":  "10:00/11:00 退房",
+                                   "code":  "",
+                                   "location":  "Nagoya Station Coin Lockers",
+                                   "localAddress":  "名古屋駅 大型コインロッカー / 手荷物預かり",
+                                   "mapUrl":  "",
+                                   "note":  "无人 Airbnb 退房后将两只 24 寸箱存名古屋站大型储物柜或人工寄存处（住酒店则寄前台）。"
+                               },
+                     "carryList":  [
+                                       {
+                                           "id":  "c12-1",
+                                           "text":  "检查护照、登机牌与托运重量限额（如大韩 1件×23kg）",
+                                           "checked":  false
+                                       },
+                                       {
+                                           "id":  "c12-2",
+                                           "text":  "退房检查插座/浴室/冰箱无遗漏",
+                                           "checked":  false
+                                       }
+                                   ],
+                     "items":  [
+                                   {
+                                       "id":  "i12-1",
+                                       "type":  "activity",
+                                       "time":  "10:30",
+                                       "endTime":  "12:30",
+                                       "title":  "名古屋站补买伴手礼与药妆",
+                                       "status":  "计划中",
+                                       "location":  "Nagoya Station",
+                                       "localAddress":  "JR名古屋駅 構内・タカシマヤ",
+                                       "hours":  "10:00–20:00",
+                                       "closedDays":  [
+
+                                                      ],
+                                       "mapUrl":  "",
+                                       "code":  "",
+                                       "note":  "退房存箱后轻松补货。",
+                                       "done":  false
+                                   },
+                                   {
+                                       "id":  "i12-2",
+                                       "type":  "transport",
+                                       "mode":  "机票",
+                                       "time":  "14:00",
+                                       "endTime":  "14:28",
+                                       "title":  "名铁 μ-SKY 特急 → 中部国际机场 (NGO) 值机回国",
+                                       "status":  "未买",
+                                       "fromLocation":  "Meitetsu Nagoya Station",
+                                       "toLocation":  "Chubu Centrair International Airport",
+                                       "fromLabel":  "名铁名古屋站",
+                                       "toLabel":  "中部国际机场 NGO",
+                                       "localAddress":  "名鉄名古屋駅 → 中部国際空港",
+                                       "code":  "",
+                                       "seat":  "全车指定席",
+                                       "mapUrl":  "",
+                                       "note":  "28 分钟直达机场，注意大韩等航司经济舱托运限额（如 1件×23kg）。",
+                                       "done":  false
+                                   }
+                               ],
+                     "backups":  [
+
+                                 ],
+                     "luggageStatus":  "无人Airbnb退房后将两箱存名古屋站大型储物柜或人工寄存处（酒店则寄前台）",
+                     "estimatedSteps":  "4,000-6,000",
+                     "elasticGroup":  null,
+                     "antigravityNotes":  "注意大韩等航司经济舱托运限额（如1件×23kg）",
+                     "weatherPlans":  null
+                 }
+             ],
+    "packing":  [
+                    {
+                        "id":  "p-cat-1",
+                        "category":  "证件与金融",
+                        "items":  [
+                                      {
+                                          "id":  "p1",
+                                          "text":  "护照原件（有效期 \u003e 6 个月）\u0026 签证页",
+                                          "checked":  false
+                                      },
+                                      {
+                                          "id":  "p2",
+                                          "text":  "实体信用卡 + 充足日元现金（Alpico 私铁 / Lopia / 色川 / 黑猫寄箱）",
+                                          "checked":  false
+                                      },
+                                      {
+                                          "id":  "p3",
+                                          "text":  "100 日元硬币（Lopia 推车押金 / 存包柜 / 神社）",
+                                          "checked":  false
+                                      },
+                                      {
+                                          "id":  "p4",
+                                          "text":  "机票、酒店与 Alpico 巴士确认单离线截图",
+                                          "checked":  false
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "p-cat-2",
+                        "category":  "衣物与户外装备（10月中下旬秋色）",
+                        "items":  [
+                                      {
+                                          "id":  "p5",
+                                          "text":  "Day 3–5 轻装双肩包（黑猫寄大箱期间使用）",
+                                          "checked":  false
+                                      },
+                                      {
+                                          "id":  "p6",
+                                          "text":  "防风防水外套 + 保暖抓绒/薄羽绒（上高地与平汤早晚较冷）",
+                                          "checked":  false
+                                      },
+                                      {
+                                          "id":  "p7",
+                                          "text":  "舒适防水徒步/运动鞋（适配上高地与雨天石板路）",
+                                          "checked":  false
+                                      },
+                                      {
+                                          "id":  "p8",
+                                          "text":  "轻量折叠伞 \u0026 墨镜（安昙野骑行）",
+                                          "checked":  false
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "p-cat-3",
+                        "category":  "电子、药品与民宿自炊",
+                        "items":  [
+                                      {
+                                          "id":  "p9",
+                                          "text":  "漫游流量 / eSIM、充电器、充电宝（寄箱前务必随身带！）",
+                                          "checked":  false
+                                      },
+                                      {
+                                          "id":  "p10",
+                                          "text":  "常用药（肠胃药、晕车药、感冒药、创可贴）",
+                                          "checked":  false
+                                      },
+                                      {
+                                          "id":  "p11",
+                                          "text":  "便携分装油盐/寿喜烧汁计划（或直接 AEON STYLE 现买）",
+                                          "checked":  false
+                                      },
+                                      {
+                                          "id":  "p12",
+                                          "text":  "折叠购物袋（日本超市塑料袋收费）",
+                                          "checked":  false
+                                      }
+                                  ]
+                    }
+                ],
+    "accommodations":  [
+                           {
+                               "id":  "ac-1",
+                               "segment":  "Day 1–2",
+                               "nights":  2,
+                               "anchor":  "名古屋站樱通口步行5分内",
+                               "candidates":  "正规连锁酒店 或 GOLD STAY名古屋大须（带厨房+24h前台）",
+                               "facilities":  "若选酒店方便前台寄箱；若选公寓酒店可提前自炊",
+                               "perNight":  900,
+                               "subtotal":  1800,
+                               "tips":  "避开西侧偏杂小巷；无前台民宿需自行去7-Eleven寄箱",
+                               "status":  "待订"
+                           },
+                           {
+                               "id":  "ac-2",
+                               "segment":  "Day 3",
+                               "nights":  1,
+                               "anchor":  "郡上八幡老街内",
+                               "candidates":  "吉田屋 / 三原屋等老街传统旅馆",
+                               "facilities":  "建议订一泊二食（老街17:00后多打烊）",
+                               "perNight":  1200,
+                               "subtotal":  1200,
+                               "tips":  "仅背双肩包入住；10:00退房、15:00入住较严格",
+                               "status":  "待订"
+                           },
+                           {
+                               "id":  "ac-3",
+                               "segment":  "Day 4",
+                               "nights":  1,
+                               "anchor":  "平汤温泉巴士总站步行5-8分内",
+                               "candidates":  "首选A:平汤之森独栋木屋(或姐妹别馆带淋浴房) / 首选B:お宿 栄太郎 / 备选:汤巡之宿平汤馆",
+                               "facilities":  "必选1泊2食(夕朝食付)；夫妻共泡选包场私汤(貸切風呂)或木屋私汤",
+                               "perNight":  1900,
+                               "subtotal":  1900,
+                               "tips":  "必须卡周一平日控在2000元内；提前4-6月官网/Jalan/乐天抢；现场另收税约700-900日元/双人；勿误订福地/白骨等偏远温泉",
+                               "status":  "待订"
+                           },
+                           {
+                               "id":  "ac-4",
+                               "segment":  "Day 5–7",
+                               "nights":  3,
+                               "anchor":  "JR松本站东口(お城口)步行3-5分内",
+                               "candidates":  "安静现代连锁酒店（连住3晚）",
+                               "facilities":  "需提前邮件确认可免费代收已付运费的黑猫宅急便",
+                               "perNight":  750,
+                               "subtotal":  2250,
+                               "tips":  "备注高楼层远离铁轨；上高地巴士站及JR全在东口",
+                               "status":  "待订"
+                           },
+                           {
+                               "id":  "ac-5",
+                               "segment":  "Day 8–9",
+                               "nights":  2,
+                               "anchor":  "JR富山站南北口步行3-5分内",
+                               "candidates":  "Hotel Vischio Toyama 等车站直连/紧邻酒店",
+                               "facilities":  "方便退房暂存箱子及换乘新干线/电车/直达巴士",
+                               "perNight":  800,
+                               "subtotal":  1600,
+                               "tips":  "车站即枢纽，雨天逛街和搭电车最省力",
+                               "status":  "待订"
+                           },
+                           {
+                               "id":  "ac-6",
+                               "segment":  "Day 10–12",
+                               "nights":  2,
+                               "anchor":  "名古屋（近商超/地铁）",
+                               "candidates":  "带厨房与电梯的 Airbnb 民宿（连住2晚）",
+                               "facilities":  "重点看抽油烟机吸力、炉灶和电梯；自备盐/油/寿喜烧汁",
+                               "perNight":  850,
+                               "subtotal":  1700,
+                               "tips":  "无人Airbnb退房日需去名古屋站存箱；做寿喜烧几乎零油烟",
+                               "status":  "待订"
+                           }
+                       ],
+    "logistics":  [
+                      {
+                          "id":  "lg-1",
+                          "cat":  "机票核对",
+                          "title":  "预订名古屋(NGO)往返机票",
+                          "timing":  "出发前2-4个月（刷到1800-2200好价可提前）",
+                          "detail":  "若选大韩航空首尔中转：严防金浦(GMP)↔仁川(ICN)跨机场，务必双段ICN官方联程行李直挂；注意10月底冬春换季航变及23kg行李限额；当前中转航班最早约18:00落地名古屋，可关注后续是否放出午间直飞特价",
+                          "cost":  "按实时票价"
+                      },
+                      {
+                          "id":  "lg-2",
+                          "cat":  "温泉抢房",
+                          "title":  "预订平汤温泉平日1泊2食",
+                          "timing":  "出发前4-6个月（每年4-6月放房）",
+                          "detail":  "盯紧平汤之森独栋木屋、荣太郎或平汤馆官网/Jalan/日本乐天，核对标题含「1泊2食/夕朝食付」；先用可免费取消房型保底",
+                          "cost":  "≤2000元人民币"
+                      },
+                      {
+                          "id":  "lg-3",
+                          "cat":  "酒店沟通",
+                          "title":  "确认松本酒店可代收黑猫宅急便",
+                          "timing":  "订完松本酒店后立即发邮件",
+                          "detail":  "英文确认函说明入住人拼音姓名、入住日期及2件预付运费行李箱；切忌寄往无人值守民宿",
+                          "cost":  "免费"
+                      },
+                      {
+                          "id":  "lg-4",
+                          "cat":  "交通预约",
+                          "title":  "预约Day 5上高地回松本（巴士+私铁联运）",
+                          "timing":  "出发前1个月（官网开放即订）",
+                          "detail":  "上高地返程无直达松本巴士，须线上预约「上高地→新岛岛」巴士并勾选下车点「松本站」（在新岛岛站换乘Alpico上高地线私铁，该线不支持Suica/ICOCA），建议订14:30-15:30区间班次，末班巴士17:55发车",
+                          "cost":  "约7,420-7,620日元（单人约¥3,710-¥3,810）"
+                      },
+                      {
+                          "id":  "lg-5",
+                          "cat":  "交通划座",
+                          "title":  "划JR特急与北陆新干线指定席 / 订大巴票",
+                          "timing":  "抵达日本后（或网上提前预订）",
+                          "detail":  "Day 8信浓号+北陆新干线、Day 10飞驒14号(或高速大巴)；24寸箱三边之和≤160cm无需特大行李席",
+                          "cost":  "约2.4-2.8万日元"
+                      },
+                      {
+                          "id":  "lg-6",
+                          "cat":  "行李物流",
+                          "title":  "Day 2晚办黑猫宅急便（全程唯一1次快递）",
+                          "timing":  "Day 2 晚上（名古屋→松本，指定Day 5到）",
+                          "detail":  "用粉红色现付运单(発払い)可全英文填写；酒店前台备现金，自送7-Eleven/黑猫营业所每件减100日元；品名写Clothes, shoes, toiletries (Suitcase)；充电宝/锂电池/护照随身带",
+                          "cost":  "约5260-6040日元（约250-300元）"
+                      },
+                      {
+                          "id":  "lg-7",
+                          "cat":  "行李暂存",
+                          "title":  "Day 8 / Day 10 / Day 12 退房免费存箱",
+                          "timing":  "当天上午10:00-11:00退房时",
+                          "detail":  "免费暂存酒店前台2-3小时（不寄走）；若Day 12住无人Airbnb则存名古屋站大型储物柜或人工寄存处",
+                          "cost":  "0元（储物柜约1400-1800日元）"
+                      },
+                      {
+                          "id":  "lg-8",
+                          "cat":  "公休与天气",
+                          "title":  "校验固定公休日与雨晴海岸实时摄像头",
+                          "timing":  "行前排期 \u0026 Day 9早晨",
+                          "detail":  "周五出发避开：柳桥市场(周三/日休)、丰田馆\u0026市政资料馆(周一休)、富山玻璃美术馆(每月第1/3周三休)；执行「晴天骑车/冲景观、小雨徒步/逛水巷、大雨切室内」三档策略：Day 5-7(上高地/安昙野/奈良井宿/松本展馆)前晚看预报动态互换（上高地大雨改期须先查Alpico官网返程余票）；Day 8-9起床查「道の駅 雨晴 ライブカメラ」按立山能见度调配雨晴海岸(午后顺光最佳)与室内馆/瑞龙寺",
+                          "cost":  "免费",
+                          "link":  "https://www.youtube.com/results?search_query=%E9%81%93%E3%81%AE%E9%A7%85+%E9%9B%A8%E6%99%B4+%E3%83%A9%E3%82%A4%E3%83%96%E3%82%AB%E3%83%A1%E3%83%A9",
+                          "linkLabel":  "📹 查雨晴海岸实时摄像头"
+                      }
+                  ]
+}
   </script>
 
   <script>
     (function () {
-      const STORAGE_KEY_EDITABLE = 'travel_itinerary_app_v2';
+      const STORAGE_KEY_EDITABLE = 'travel_itinerary_app_v3_chubu_2027';
       const ALL_WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 
       function parseInitialConfig() {
@@ -2353,7 +3813,10 @@
       const RO_CHECK_KEY = 'travel_itinerary_ro_checks_' + (INITIAL_CONFIG.id || 'default');
       const MENU_SEL_KEY = 'nippon_itinerary_menu_sel_v1';
       const MENU_IMGS_KEY = 'nippon_itinerary_menu_imgs_v1';
-      const NEARBY_PREFS_KEY = 'nippon_nearby_prefs_v1';
+      const NEARBY_PREFS_KEY = 'nippon_nearby_prefs_v2';
+      const WEATHER_SEL_KEY = 'nippon_weather_mode_v1';
+      const BOOKING_CHECK_KEY = 'nippon_booking_checks_v1';
+      const SHOPPING_NOTE_KEY = 'nippon_shopping_notes_v1';
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         window.addEventListener('load', () => {
@@ -2386,6 +3849,8 @@
           });
         });
         s.packing = Array.isArray(s.packing) ? s.packing : [];
+        s.accommodations = Array.isArray(s.accommodations) ? s.accommodations : [];
+        s.logistics = Array.isArray(s.logistics) ? s.logistics : [];
         return s;
       }
 
@@ -2448,6 +3913,11 @@
         savedNearbyPrefs = JSON.parse(localStorage.getItem(NEARBY_PREFS_KEY) || '{}') || {};
       } catch (_) {}
 
+      let savedWeatherModes = {};
+      try {
+        savedWeatherModes = JSON.parse(localStorage.getItem(WEATHER_SEL_KEY) || '{}') || {};
+      } catch (_) {}
+
       let ui = {
         activeTab: 'daily', // 'daily' | 'overview' | 'nearby' | 'packing'
         activeDayId: matchedTodayDay ? matchedTodayDay.id : (state.days[0] ? state.days[0].id : ''),
@@ -2455,13 +3925,37 @@
         carryOpen: true,
         hotelOpen: false,
         planBOpen: false,
-        overviewFilter: 'all', // 'all' | 'pending' | 'transport' | 'hotel' | 'dining'
+        nagoyaShopOpen: true,
+        overviewFilter: 'all', // 'all' | 'logistics' | 'accom' | 'pending' | 'transport' | 'dining'
         packingFilter: 'all',  // 'all' | 'todo'
         activeAltByItem: {},   // { [itemId]: 'main' | alt.id }
         nearbyCat: savedNearbyPrefs.nearbyCat || 'supermarket',
         nearbyAnchor: savedNearbyPrefs.nearbyAnchor || 'current',
-        nearbyRegion: savedNearbyPrefs.nearbyRegion || 'all'
+        nearbyRegion: savedNearbyPrefs.nearbyRegion || 'chubu',
+        weatherByDay: savedWeatherModes
       };
+
+      function persistWeatherModes() {
+        try { localStorage.setItem(WEATHER_SEL_KEY, JSON.stringify(ui.weatherByDay)); } catch (_) {}
+      }
+
+      function getBookingChecks() {
+        return readStoreJson(BOOKING_CHECK_KEY, {});
+      }
+
+      function toggleBookingCheck(id) {
+        const map = getBookingChecks();
+        map[id] = !map[id];
+        writeStoreJson(BOOKING_CHECK_KEY, map);
+      }
+
+      function getShoppingState() {
+        return readStoreJson(SHOPPING_NOTE_KEY, {});
+      }
+
+      function saveShoppingState(obj) {
+        writeStoreJson(SHOPPING_NOTE_KEY, obj);
+      }
 
       function persistNearbyPrefs() {
         try {
@@ -2727,7 +4221,11 @@
 
       function getDayWeekday(day) {
         if (!day) return '';
-        return getWeekdayFromDate(day.date) || day.weekday || '';
+        const fromDate = getWeekdayFromDate(day.date);
+        if (fromDate) return fromDate;
+        const raw = String(day.weekday || '');
+        const m = raw.match(/周[一二三四五六日]/);
+        return m ? m[0] : raw;
       }
 
       function isClosedOnDay(item, day) {
@@ -2886,7 +4384,7 @@
                   return `
                     <button class="day-pill ${d.id === (activeDay && activeDay.id) ? 'active' : ''}" data-action="select-day" data-day-id="${esc(d.id)}">
                       <span class="day-pill-num">Day ${idx + 1}${isToday ? `<span class="today-tag">今</span>` : ''}</span>
-                      <span class="day-pill-date">${esc(shortDate(d.date))}</span>
+                      <span class="day-pill-date">${esc(d.date ? shortDate(d.date) : (getDayWeekday(d) || d.overnightCity || ''))}</span>
                     </button>
                   `;
                 }).join('')}
@@ -2985,7 +4483,7 @@
             <div>
               <h2>Day ${dayIndex + 1} · ${esc(day.title || '今日行程')}</h2>
               <div class="day-headline-sub">
-                <span>${esc(day.date || '')} ${esc(dayWd)}</span>
+                <span>${esc([day.date, day.weekday || dayWd, day.overnightCity ? `宿：${day.overnightCity}` : ''].filter(Boolean).join(' · '))}</span>
                 ${isToday ? `<span class="badge badge-next" style="padding:1px 7px;font-size:10.5px">今天</span>` : ''}
               </div>
             </div>
@@ -2993,6 +4491,41 @@
               <button class="map-btn ghost" data-action="edit-day" data-day-id="${esc(day.id)}">${ICONS.edit}编辑当日</button>
             ` : ''}
           </div>
+
+          ${(day.luggageStatus || day.estimatedSteps || day.elasticGroup) ? `
+            <div class="trip-meta-strip">
+              <div class="trip-meta-top">
+                ${day.elasticGroup ? `<span class="elastic-pill">🔗 ${esc(day.elasticGroup)}</span>` : ''}
+                ${day.estimatedSteps ? `<span class="steps-pill">👟 约 ${esc(day.estimatedSteps)} 步</span>` : ''}
+              </div>
+              ${day.luggageStatus ? `<div>🧳 <strong>行李：</strong>${esc(day.luggageStatus)}</div>` : ''}
+            </div>
+          ` : ''}
+
+          ${day.weatherPlans ? (() => {
+            const wMode = ui.weatherByDay[day.id] || 'sunny';
+            const modeClass = wMode === 'light_rain' ? 'w-light' : (wMode === 'heavy_rain' ? 'w-heavy' : 'w-sunny');
+            const planText = day.weatherPlans[wMode] || day.weatherPlans.sunny || '';
+            const showAmaharashiCam = day.id === 'day-9';
+            return `
+              <section class="weather-card" aria-label="晴雨三档弹性切换">
+                <div class="weather-seg" role="group">
+                  <button class="weather-btn w-sunny ${wMode === 'sunny' ? 'active' : ''}" data-action="set-weather-mode" data-day-id="${esc(day.id)}" data-mode="sunny">☀️ 晴天</button>
+                  <button class="weather-btn w-light ${wMode === 'light_rain' ? 'active' : ''}" data-action="set-weather-mode" data-day-id="${esc(day.id)}" data-mode="light_rain">🌦️ 小雨</button>
+                  <button class="weather-btn w-heavy ${wMode === 'heavy_rain' ? 'active' : ''}" data-action="set-weather-mode" data-day-id="${esc(day.id)}" data-mode="heavy_rain">🌧️ 大雨</button>
+                </div>
+                <div class="weather-body ${modeClass}">${esc(planText)}</div>
+                ${(day.antigravityNotes || showAmaharashiCam) ? `
+                  <div class="weather-note">
+                    ${day.antigravityNotes ? `<span>💡 ${esc(day.antigravityNotes)}</span>` : ''}
+                    ${showAmaharashiCam ? `<a class="cam-link" href="https://www.youtube.com/results?search_query=%E9%81%93%E3%81%AE%E9%A7%85+%E9%9B%A8%E6%99%B4+%E3%83%A9%E3%82%A4%E3%83%96%E3%82%AB%E3%83%A1%E3%83%A9" target="_blank" rel="noopener noreferrer">📹 雨晴海岸实时摄像头</a>` : ''}
+                  </div>
+                ` : ''}
+              </section>
+            `;
+          })() : (day.antigravityNotes ? `
+            <div class="menu-note-box">💡 ${esc(day.antigravityNotes)}</div>
+          ` : '')}
 
           ${renderNextUpBanner(nextInfo)}
 
@@ -3343,7 +4876,7 @@
         const closedConflicts = [];
 
         state.days.forEach((d, idx) => {
-          const dayLabel = `Day ${idx + 1} · ${shortDate(d.date)}`;
+          const dayLabel = d.date ? `Day ${idx + 1} · ${shortDate(d.date)}` : `Day ${idx + 1} · ${getDayWeekday(d)}`;
           sortItems(d.items).forEach(it => {
             if (it.type === 'transport') transports.push({ day: d, dayLabel, item: it });
             if (it.type === 'dining') dinings.push({ day: d, dayLabel, item: it });
@@ -3354,42 +4887,51 @@
           }
         });
 
+        const bookingChecks = getBookingChecks();
+        const logistics = Array.isArray(state.logistics) ? state.logistics : [];
+        const accommodations = Array.isArray(state.accommodations) ? state.accommodations : [];
+        const pendingLogistics = logistics.filter(l => !bookingChecks[l.id]).length;
+        const lodgingTotal = accommodations.reduce((sum, a) => sum + (Number(a.subtotal) || 0), 0);
+
         const pendingTransports = transports.filter(x => isPendingStatus(x.item.status)).length;
         const pendingDinings = dinings.filter(x => isPendingStatus(x.item.status) || isClosedOnDay(x.item, x.day)).length;
         const pendingHotels = hotels.filter(x => isPendingStatus(x.hotel.status)).length;
         const extraClosedActivities = closedConflicts.filter(x => x.item.type !== 'dining').length;
-        const totalPending = pendingTransports + pendingDinings + pendingHotels + extraClosedActivities;
+        const totalPending = pendingLogistics + pendingTransports + pendingDinings + pendingHotels + extraClosedActivities;
 
         const filter = ui.overviewFilter;
+        const fLogistics = logistics.filter(l => filter === 'all' || filter === 'logistics' || (filter === 'pending' && !bookingChecks[l.id]));
+        const fAccoms = accommodations.filter(() => filter === 'all' || filter === 'accom');
         const fTransports = transports.filter(x => filter === 'all' || filter === 'transport' || (filter === 'pending' && isPendingStatus(x.item.status)));
-        const fHotels = hotels.filter(x => filter === 'all' || filter === 'hotel' || (filter === 'pending' && isPendingStatus(x.hotel.status)));
+        const fHotels = hotels.filter(x => filter === 'all' || (filter === 'pending' && isPendingStatus(x.hotel.status)));
         const fDinings = dinings.filter(x => filter === 'all' || filter === 'dining' || (filter === 'pending' && (isPendingStatus(x.item.status) || isClosedOnDay(x.item, x.day))));
         const fClosedOnly = filter === 'pending' ? closedConflicts.filter(x => x.item.type !== 'dining') : [];
 
-        const showEmpty = !fTransports.length && !fHotels.length && !fDinings.length && !fClosedOnly.length;
+        const showEmpty = !fLogistics.length && !fAccoms.length && !fTransports.length && !fHotels.length && !fDinings.length && !fClosedOnly.length;
 
         return `
           <div class="summary-strip">
             <div class="summary-tile">
-              <div class="summary-num ${totalPending ? 'warn' : ''}">${totalPending}</div>
-              <div class="summary-label">待买 / 待订 / 冲突</div>
+              <div class="summary-num ${pendingLogistics ? 'warn' : ''}">${pendingLogistics}</div>
+              <div class="summary-label">待办预约 (${logistics.length}项)</div>
             </div>
             <div class="summary-tile">
-              <div class="summary-num">${transports.length}</div>
-              <div class="summary-label">机票与车票</div>
+              <div class="summary-num">¥${lodgingTotal.toLocaleString('en-US')}</div>
+              <div class="summary-label">${accommodations.length}段住宿预算(RMB)</div>
             </div>
             <div class="summary-tile">
-              <div class="summary-num">${dinings.length + hotels.length}</div>
-              <div class="summary-label">饭店与住宿</div>
+              <div class="summary-num">${transports.length + dinings.length}</div>
+              <div class="summary-label">交通与饭店节点</div>
             </div>
           </div>
 
           <div class="filter-row">
             <button class="filter-chip ${filter === 'all' ? 'active' : ''}" data-action="overview-filter" data-filter="all">全部汇总</button>
+            <button class="filter-chip ${filter === 'logistics' ? 'active' : ''}" data-action="overview-filter" data-filter="logistics">预约与物流 (${logistics.length})</button>
+            <button class="filter-chip ${filter === 'accom' ? 'active' : ''}" data-action="overview-filter" data-filter="accom">住宿预算 (${accommodations.length})</button>
+            <button class="filter-chip ${filter === 'transport' ? 'active' : ''}" data-action="overview-filter" data-filter="transport">交通班次</button>
+            <button class="filter-chip ${filter === 'dining' ? 'active' : ''}" data-action="overview-filter" data-filter="dining">饭店清单</button>
             <button class="filter-chip ${filter === 'pending' ? 'active' : ''}" data-action="overview-filter" data-filter="pending">仅看待处理 (${totalPending})</button>
-            <button class="filter-chip ${filter === 'transport' ? 'active' : ''}" data-action="overview-filter" data-filter="transport">机票车票</button>
-            <button class="filter-chip ${filter === 'hotel' ? 'active' : ''}" data-action="overview-filter" data-filter="hotel">每日酒店</button>
-            <button class="filter-chip ${filter === 'dining' ? 'active' : ''}" data-action="overview-filter" data-filter="dining">饭店预定</button>
           </div>
 
           ${showEmpty ? `<div class="empty-state">当前筛选下没有需要处理的记录</div>` : ''}
@@ -3401,15 +4943,64 @@
             </div>
           ` : ''}
 
+          ${fLogistics.length ? `
+            <div class="overview-group-title"><span>📋 行前交通与预约物流清单（${fLogistics.length}）</span></div>
+            <div class="timeline-list">
+              ${fLogistics.map(l => {
+                const isDone = Boolean(bookingChecks[l.id]);
+                return `
+                  <article class="booking-card ${isDone ? 'is-done' : ''}">
+                    <button class="check-box" style="margin-top:2px" data-action="toggle-booking-done" data-booking-id="${esc(l.id)}" aria-label="勾选完成">${isDone ? ICONS.check : ''}</button>
+                    <div class="booking-main">
+                      <div class="booking-top">
+                        <span class="badge badge-transport">${esc(l.cat)}</span>
+                        ${l.cost ? `<span class="badge badge-neutral">${esc(l.cost)}</span>` : ''}
+                      </div>
+                      <div class="booking-title">${esc(l.title)}</div>
+                      ${l.timing ? `<div class="booking-meta">⏰ 建议时间：${esc(l.timing)}</div>` : ''}
+                      ${l.detail ? `<div class="booking-detail">${esc(l.detail)}</div>` : ''}
+                      ${l.link ? `
+                        <div class="action-row" style="margin-top:7px">
+                          <a class="cam-link" href="${esc(l.link)}" target="_blank" rel="noopener noreferrer">${esc(l.linkLabel || '📹 查看链接')}</a>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          ${fAccoms.length ? `
+            <div class="overview-group-title"><span>🏨 6 段住宿选址与预算（总计 ¥${lodgingTotal.toLocaleString('en-US')} RMB）</span></div>
+            <div class="timeline-list">
+              ${fAccoms.map(a => `
+                <article class="accom-card">
+                  <div class="accom-top">
+                    <div class="tl-time-group">
+                      <span class="badge badge-hotel">${esc(a.segment)} · ${a.nights}晚</span>
+                      <span class="badge ${statusBadgeClass(a.status)}">${esc(a.status || '待订')}</span>
+                    </div>
+                    <span class="accom-budget">¥${Number(a.subtotal || 0).toLocaleString('en-US')} <small style="font-size:11px;font-weight:500;color:var(--ink-muted)">(${a.perNight}/晚)</small></span>
+                  </div>
+                  <div class="accom-title">${esc(a.anchor)}</div>
+                  <div class="accom-line"><strong>候选：</strong>${esc(a.candidates)}</div>
+                  ${a.facilities ? `<div class="accom-line"><strong>要点：</strong>${esc(a.facilities)}</div>` : ''}
+                  ${a.tips ? `<div class="accom-warn">⚠️ ${esc(a.tips)}</div>` : ''}
+                </article>
+              `).join('')}
+            </div>
+          ` : ''}
+
           ${fTransports.length ? `
-            <div class="overview-group-title"><span>机票与车票（${fTransports.length}）</span></div>
+            <div class="overview-group-title"><span>🚄 每日交通班次（${fTransports.length}）</span></div>
             <div class="timeline-list">
               ${fTransports.map(x => renderTimelineCard(x.day, x.item, true, x.dayLabel, false)).join('')}
             </div>
           ` : ''}
 
-          ${fHotels.length ? `
-            <div class="overview-group-title"><span>每日酒店住宿（${fHotels.length} 晚）</span></div>
+          ${fHotels.length && filter !== 'accom' ? `
+            <div class="overview-group-title"><span>每日住宿锚点（${fHotels.length} 晚）</span></div>
             <div class="timeline-list">
               ${fHotels.map(x => `
                 <article class="timeline-card">
@@ -3439,7 +5030,7 @@
           ` : ''}
 
           ${fDinings.length ? `
-            <div class="overview-group-title"><span>饭店与餐厅预定（${fDinings.length}）</span></div>
+            <div class="overview-group-title"><span>🍽️ 饭店与特色餐（${fDinings.length}）</span></div>
             <div class="timeline-list">
               ${fDinings.map(x => renderTimelineCard(x.day, x.item, true, x.dayLabel, false)).join('')}
             </div>
@@ -3475,13 +5066,17 @@
         ui.nearbyCat = activeCat.id;
 
         const hotelAnchor = getNearbyHotelAnchor();
-        const regionLabels = { all: '全国', kanto: '关东', kansai: '关西' };
-        const regionClasses = { all: 'region-all', kanto: 'region-kanto', kansai: 'region-kansai' };
+        const regionLabels = { all: '全国', chubu: '中部', kanto: '关东', kansai: '关西' };
+        const regionClasses = { all: 'region-all', chubu: 'region-chubu', kanto: 'region-kanto', kansai: 'region-kansai' };
 
         const brands = (activeCat.brands || []).filter(b => {
           if (ui.nearbyRegion === 'all') return true;
           return b.region === 'all' || b.region === ui.nearbyRegion;
         });
+
+        const nagoyaShopList = Array.isArray(nearbyRoot.nagoyaShopping) ? nearbyRoot.nagoyaShopping : [];
+        const shopState = getShoppingState();
+        const shopDoneCount = nagoyaShopList.filter(s => shopState[s.id] && shopState[s.id].done).length;
 
         const anchorTip = ui.nearbyAnchor === 'hotel'
           ? (hotelAnchor
@@ -3490,6 +5085,53 @@
           : '当前基准：基于手机实时位置在 Google Maps 显示附近门店';
 
         return `
+          ${nagoyaShopList.length ? `
+            <section class="card">
+              <button class="accordion-header" data-action="toggle-nagoya-shop" aria-expanded="${ui.nagoyaShopOpen}">
+                <div class="accordion-left">
+                  <div class="section-icon" style="background:#FFF2E5;color:#B64900">🥩</div>
+                  <div class="accordion-titles">
+                    <div class="accordion-title-row">
+                      <span class="accordion-title">名古屋买肉自炊 & 采买清单</span>
+                      <span class="badge ${shopDoneCount === nagoyaShopList.length ? 'badge-ok' : 'badge-dining'}">${shopDoneCount}/${nagoyaShopList.length}</span>
+                    </div>
+                    <div class="accordion-subtitle">杉本精肉店 · Lopia 千种 · AEON STYLE 则武 · 名站 / 荣</div>
+                  </div>
+                </div>
+                <span class="chevron ${ui.nagoyaShopOpen ? 'open' : ''}">${ICONS.chevron}</span>
+              </button>
+              ${ui.nagoyaShopOpen ? `
+                <div class="accordion-body">
+                  ${nagoyaShopList.map(s => {
+                    const st = shopState[s.id] || {};
+                    const isDone = Boolean(st.done);
+                    const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.query);
+                    return `
+                      <div class="shop-item-row ${isDone ? 'is-done' : ''}">
+                        <div class="shop-item-head">
+                          <button class="check-box" style="margin-top:2px" data-action="toggle-shop-done" data-shop-id="${esc(s.id)}" aria-label="标记已逛">${isDone ? ICONS.check : ''}</button>
+                          <div class="shop-item-main">
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px">
+                              <span class="badge ${s.cat === '买肉自炊' ? 'badge-dining' : 'badge-neutral'}">${esc(s.cat)}</span>
+                              <span class="shop-item-title">${esc(s.name)}</span>
+                            </div>
+                            <div class="shop-item-area">📍 ${esc(s.area)}</div>
+                            <div class="shop-item-desc">${esc(s.highlights)}</div>
+                            ${s.tips ? `<div class="shop-item-tip">💡 ${esc(s.tips)}</div>` : ''}
+                            <div class="shop-item-actions">
+                              <a class="map-btn primary" style="height:28px;padding:0 10px;font-size:11.5px" href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.pin}地图</a>
+                              <button class="shop-note-pill" data-action="edit-shop-note" data-shop-id="${esc(s.id)}" data-shop-name="${esc(s.name)}">${st.note ? `📝 ${esc(st.note)}` : '＋ 记采购清单'}</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </section>
+          ` : ''}
+
           <section class="nearby-ctrl-card">
             <div class="nearby-seg" role="group" aria-label="定位基准切换">
               <button class="nearby-seg-btn ${ui.nearbyAnchor === 'current' ? 'active' : ''}" data-action="set-nearby-anchor" data-anchor="current">📍 当前位置</button>
@@ -3500,6 +5142,7 @@
               <span class="nearby-region-label">区域筛选</span>
               <div class="nearby-region-pills">
                 <button class="nearby-r-pill ${ui.nearbyRegion === 'all' ? 'active' : ''}" data-action="set-nearby-region" data-region="all">全部区域</button>
+                <button class="nearby-r-pill ${ui.nearbyRegion === 'chubu' ? 'active' : ''}" data-action="set-nearby-region" data-region="chubu">中部</button>
                 <button class="nearby-r-pill ${ui.nearbyRegion === 'kanto' ? 'active' : ''}" data-action="set-nearby-region" data-region="kanto">关东</button>
                 <button class="nearby-r-pill ${ui.nearbyRegion === 'kansai' ? 'active' : ''}" data-action="set-nearby-region" data-region="kansai">关西</button>
               </div>
@@ -5231,6 +6874,71 @@
         if (action === 'overview-filter') {
           ui.overviewFilter = target.dataset.filter;
           render();
+          return;
+        }
+        if (action === 'set-weather-mode') {
+          const dayId = target.dataset.dayId;
+          const mode = target.dataset.mode;
+          if (dayId && mode) {
+            ui.weatherByDay[dayId] = mode;
+            persistWeatherModes();
+            render();
+          }
+          return;
+        }
+        if (action === 'toggle-booking-done') {
+          const bid = target.dataset.bookingId;
+          if (bid) {
+            toggleBookingCheck(bid);
+            render();
+          }
+          return;
+        }
+        if (action === 'toggle-nagoya-shop') {
+          ui.nagoyaShopOpen = !ui.nagoyaShopOpen;
+          render();
+          return;
+        }
+        if (action === 'toggle-shop-done') {
+          const sid = target.dataset.shopId;
+          if (sid) {
+            const st = getShoppingState();
+            st[sid] = st[sid] || {};
+            st[sid].done = !st[sid].done;
+            saveShoppingState(st);
+            render();
+          }
+          return;
+        }
+        if (action === 'edit-shop-note') {
+          const sid = target.dataset.shopId;
+          const sname = target.dataset.shopName || '采购清单';
+          if (!sid) return;
+          const st = getShoppingState();
+          const curNote = (st[sid] && st[sid].note) || '';
+          openModal(
+            `${sname} · 个人采购清单`,
+            `
+              <form id="shop-note-form" class="field-group" style="gap:10px">
+                <label class="field-label">想买的东西 / 备忘（自动保存本机）</label>
+                <textarea class="field-textarea" name="note" placeholder="如：松阪牛寿喜烧薄片 400g、寿喜烧汁、生食蛋、信州苹果汁">${esc(curNote)}</textarea>
+              </form>
+            `,
+            `
+              <button class="btn-secondary" data-action="close-modal">取消</button>
+              <button class="btn-primary" type="submit" form="shop-note-form">保存</button>
+            `
+          );
+          document.getElementById('shop-note-form').onsubmit = function (ev) {
+            ev.preventDefault();
+            const val = (new FormData(ev.target).get('note') || '').trim();
+            st[sid] = st[sid] || {};
+            st[sid].note = val;
+            saveShoppingState(st);
+            closeModal();
+            render();
+            showToast('已保存采购清单');
+          };
           return;
         }
         if (action === 'packing-filter') {

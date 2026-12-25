@@ -109,6 +109,46 @@ window.NIPPON_NEARBY = {
           region: 'all',
           desc: '车站/商圈精品超市，进口食材、熟食与甜品品质佳',
           query: '成城石井'
+        },
+        {
+          id: 'sugimoto',
+          name: '杉本精肉店（スギモト）',
+          jp: 'スギモト',
+          region: 'chubu',
+          desc: '名古屋百年和牛精肉老字号，高岛屋B2/荣松坂屋B1，19:00后常打折',
+          query: 'スギモト 精肉店 名古屋'
+        },
+        {
+          id: 'tsuruya',
+          name: 'TSURUYA ツルヤ',
+          jp: 'ツルヤ',
+          region: 'chubu',
+          desc: '长野/松本封神级本地超市，信州生鲜肉类、苹果汁与烘焙必逛',
+          query: 'ツルヤ スーパー'
+        },
+        {
+          id: 'valor',
+          name: 'Valor バロー',
+          jp: 'バロー',
+          region: 'chubu',
+          desc: '日本中部最大平价生鲜连锁超市，名古屋/岐阜/富山门店密集',
+          query: 'バロー スーパー'
+        },
+        {
+          id: 'albis',
+          name: 'Albis アルビス',
+          jp: 'アルビス',
+          region: 'chubu',
+          desc: '富山/北陆高口碑本地生鲜超市，海鲜刺身与肉类非常新鲜',
+          query: 'アルビス スーパー'
+        },
+        {
+          id: 'feel',
+          name: 'Feel フィール',
+          jp: 'フィール',
+          region: 'chubu',
+          desc: '名古屋市区常见生鲜与熟食超市，买肉买菜便捷',
+          query: 'フィール スーパー 名古屋'
         }
       ]
     },
@@ -291,6 +331,31 @@ window.NIPPON_NEARBY = {
           region: 'all',
           desc: '日本超平价意餐，吃腻日料随时换口味',
           query: 'サイゼリヤ'
+        },
+        {
+          id: 'yabaton',
+          name: '矢场味噌猪排（矢場とん）',
+          jp: '矢場とん',
+          region: 'chubu',
+          desc: '名古屋灵魂美食，浓郁赤味噌炸猪排定食',
+          query: '矢場とん'
+        },
+        {
+          id: 'horaiken',
+          name: '蓬莱轩 鳗鱼饭三吃',
+          jp: 'あつた蓬莱軒',
+          region: 'chubu',
+          desc: '名古屋鳗鱼饭三吃百年老字号，炭烤焦香外脆内嫩',
+          query: 'あつた蓬莱軒',
+          menuId: 'nagoya_hitsumabushi'
+        },
+        {
+          id: 'yamachan',
+          name: '世界的山将（世界の山ちゃん）',
+          jp: '世界の山ちゃん',
+          region: 'chubu',
+          desc: '名古屋名物胡椒炸鸡翅居酒屋，宵夜配生啤超赞',
+          query: '世界の山ちゃん'
         }
       ],
       quickGenres: [
@@ -299,6 +364,62 @@ window.NIPPON_NEARBY = {
         { id: 'g_sushi', icon: '🍣', name: '附近寿司', jp: '寿司', query: '寿司' },
         { id: 'g_izakaya', icon: '🏮', name: '附近居酒屋', jp: '居酒屋', query: '居酒屋' }
       ]
+    }
+  ],
+  nagoyaShopping: [
+    {
+      id: 'ns_sugimoto',
+      cat: '买肉自炊',
+      name: '杉本精肉店（スギモト）',
+      area: 'JR名古屋高岛屋 B2 / 荣松坂屋本馆 B1',
+      highlights: '名古屋百年肉铺老字号，顶级松阪牛、黑毛和牛寿喜烧薄片与厚切牛排，品质极稳',
+      tips: '营业至20:00，19:00后常有折扣，可刷卡',
+      query: 'スギモト ジェイアール名古屋タカシマヤ'
+    },
+    {
+      id: 'ns_lopia',
+      cat: '买肉自炊',
+      name: 'Lopia（ロピア）千种店',
+      area: '地铁东山线千种站旁（距荣仅2站）',
+      highlights: '精肉专门店起家，肉类柜台体量极大、性价比天花板，招牌みなもと牛极划算',
+      tips: '基本仅收现金！推车需100日元硬币押金',
+      query: 'ロピア 千種店 名古屋'
+    },
+    {
+      id: 'ns_aeon_noritake',
+      cat: '综合商超',
+      name: 'AEON STYLE（则武花园店）',
+      area: '名古屋站步行约12分，紧邻丰田产业技术纪念馆',
+      highlights: '和牛、海鲜、蔬果、寿喜烧汁、生食蛋与酒水一站配齐，逛完博物馆顺路买',
+      tips: '08:00-22:00，可刷卡',
+      query: 'イオンスタイル 名古屋則武'
+    },
+    {
+      id: 'ns_maxvalu',
+      cat: '深夜补货',
+      name: 'MaxValu（24小时超市）',
+      area: '名古屋站西侧（太阁通口）周边',
+      highlights: '晚归补买食材、宵夜与次日早餐非常方便',
+      tips: '24小时营业',
+      query: 'マックスバリュ 名古屋駅'
+    },
+    {
+      id: 'ns_meieki',
+      cat: '购物片区',
+      name: '名古屋站片区（高岛屋 / Gate Tower Mall / Midland Square / Bic Camera）',
+      area: '名古屋站无缝直连',
+      highlights: '高岛屋美妆/服饰/户外/伴手礼极全；Midland Square安静逛一线精品；西口Bic Camera买电器药妆',
+      tips: '注意：名铁百货本店与近铁Passe已于2026年2月底闭店，勿跑空',
+      query: 'ジェイアール名古屋タカシマヤ'
+    },
+    {
+      id: 'ns_sakae',
+      cat: '购物片区',
+      name: '荣商圈（松坂屋 / 名古屋荣三越 / LACHIC）',
+      area: '地铁东山线荣站（距名站2站5分）',
+      highlights: '街道宽敞人少，松坂屋体量大，LACHIC适合日系选物与生活器物',
+      tips: '注意：原松坂屋南馆Yodobashi已撤出，买家电留给名站Bic Camera',
+      query: '松坂屋 名古屋店'
     }
   ]
 };
